@@ -2,6 +2,8 @@
 
 **ASUS CMP 30HX / TU116-100 的 pre-OS fuse-shadow 解锁实验。**
 
+GitHub: <https://github.com/pw066750-dotcom/cmp30hx-tu116-unlock>
+
 已在一张 CMP 30HX 上实测得到：**22→24 SM、NVDEC 硬解（H.264/HEVC/VP9）、
 NVENC 硬编（H.264/HEVC）以及 PCIe Gen2 x16**。全部为易失性修改，**不刷
 VBIOS、不写 OTP/永久熔丝**；每次重启后自动恢复原厂状态，需要重新执行解锁流程。
