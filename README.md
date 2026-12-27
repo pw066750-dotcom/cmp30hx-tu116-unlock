@@ -6,11 +6,13 @@ GitHub: <https://github.com/pw066750-dotcom/cmp30hx-tu116-unlock>
 
 已在一张 CMP 30HX 上实测得到：**22→24 SM、NVDEC 硬解（H.264/HEVC/VP9）、
 NVENC 硬编（H.264/HEVC）以及 PCIe Gen2 x16**。全部为易失性修改，**不刷
-VBIOS、不写 OTP/永久熔丝**；每次重启后自动恢复原厂状态，需要重新执行解锁流程。
+VBIOS、不写 OTP/永久熔丝**；重启后由开机 EFI 自动重放，无需手动操作。
 
-> 状态：**单卡、单次启动路径的实验性成果**。显示输出（DP/DVI）尚未解锁；
-> PCIe Gen3 因本机 H81 主板最高只支持 Gen2 而无法验证。不是 NVIDIA/ASUS
-> 官方支持的操作，也不是生产级工具。请先读完 [安全与限制](#安全与限制)。
+> 状态：**单卡实验性成果**。v9 EFI 在 fuse 阶段后直接做 PCIe FLR，Windows
+> 启动时已无 Code 43；SYSTEM 开机任务每次成功开机后自动重新设置
+> `BootNext` 供下一次启动。显示输出（DP/DVI）尚未解锁；PCIe Gen3 因本机
+> H81 主板最高只支持 Gen2 而无法验证。不是 NVIDIA/ASUS 官方支持的操作，
+> 也不是生产级工具。请先读完 [安全与限制](#安全与限制)。
 
 ## 实测结果
 
@@ -31,13 +33,15 @@ VBIOS、不写 OTP/永久熔丝**；每次重启后自动恢复原厂状态，�
 证据（仓库内）：
 
 - [成功摘要](evidence/post-unlock/SUCCESS-SUMMARY.txt)
-- [v8 EFI 的 FUSE 成功日志](evidence/pre-efi/L0000008.LOG)：`FUSE_SHADOWS ...
-  sms=24 ...`、`CMPUNLOCKER-FUSE: RESULT Ok(())`
-- [FLR 后 fuse 读回](evidence/mmio/post-v8-afterflr-fuses.json)
-- [验证脚本运行结果](evidence/post-unlock/verify-script-run.txt)（9/9 通过）
+- [v9 EFI 的 FUSE + FLR 成功日志](evidence/pre-efi/L0000013.LOG)：
+  `FUSE_SHADOWS ... sms=24 ...`、`CMPUNLOCKER-FLR: RESULT Ok ... mismatches=0`
+- [v9 FLR 后 fuse 读回](evidence/mmio/post-v9-afterflr-fuses.json)
+- [自动 BootNext 闭环后的验证](evidence/post-unlock/verify-autoarm-loop.txt)（9/9 通过）
+- [早期 runtime-FLR 验证](evidence/post-unlock/verify-script-run.txt)（9/9 通过）
 - [CUDA 设备属性](evidence/post-unlock/cuda-device.json)
-- [FLR 恢复日志](evidence/flr/flr-20261227-103912.log)
-- 逐项 FFmpeg 日志：[verify-20261227-105638](evidence/post-unlock/verify-20261227-105638)
+- [PotPlayer / NVDEC 现场抓取](evidence/post-unlock/potplayer-gpu-check-113820.txt)
+- [开机与 BootNext 自动重放日志](evidence/automation/unlock-autostart.log)
+- 逐项 FFmpeg 日志：[verify-20261227-121952](evidence/post-unlock/verify-20261227-121952)
 
 **没做到的：**
 
@@ -46,9 +50,8 @@ VBIOS、不写 OTP/永久熔丝**；每次重启后自动恢复原厂状态，�
 - **Gen3 未实现/无法验证。** 本机 root port 的 `LnkCap/LnkCap2` 最高只支持
   Gen2（`nvidia-smi Host Max=2`）。即使 GPU 侧清掉 Gen3 禁用位，主机也只能
   训练到 Gen2。
-- **还没有自动化成每次开机无感生效。** 当前解锁后 Windows 会先报 Code 43，
-  需要运行 `scripts/flr_30hx.ps1 -Apply -RestartPnp` 才恢复驱动；之后
-  `scripts/gen2_30hx.ps1 -Apply` 恢复 Gen2。每一步可回退。
+- **睡眠/休眠、长时间稳定性、连续多日冷启动没有系统测试。** 当前已验证的是
+  测试机上的多次重启路径（见 `evidence/automation/unlock-autostart.log`）。
 
 ## 工作原理
 
@@ -59,15 +62,19 @@ VBIOS、不写 OTP/永久熔丝**；每次重启后自动恢复原厂状态，�
 3. 运行 Cyridd 的 fuse-shadow 阶段：Row0/1 re-sense、`EN_SW_OVERRIDE=1`、
    恢复影子、清 Gen3 禁用位、`OPT_SM_TTU_EN`、速度选择、TPC0，以及
    `OPT_NVDEC_DISABLE / OPT_NVENC_DISABLE / 0x21274`。
-4. Windows 首次启动时设备因残留状态返回 Code 43。用 PCIe FLR（`DevCap
-   bit28=1`, `FLR Capable`）→ `pnputil /restart-device`，驱动重新初始化后
-   发现 fuse-shadow 仍然生效。
-5. 再运行 Gen2 运行时脚本把链路重训到 Gen2 x16。
+4. v9 在所有 BAR0/fuse 工作之后、Windows handoff 之前，按 PCIe capability
+   链找到 PCIe cap，确认 `DevCap.FLR`，执行标准 FLR 并恢复 BAR/config。
+   Windows 启动时驱动直接初始化，**不再出现 Code 43**。
+5. SYSTEM 开机任务在本机每次启动时：等待 `nvidia-smi`；若为 Code 43 则用
+   `scripts/flr_30hx.ps1` 做兜底 FLR；重放 Gen2；再清理 BootOrder 并把
+   `BootNext` 设为 EFI 入口，供下一次启动使用。只有兜底 Code 43 路径才会
+   重启 Wallpaper Engine（EFI-FLR 路径不重启，由 Wallpaper Engine 自己
+   在 dGPU 就绪后选择 NVIDIA）。
 
 EFI 构建说明见 [efi/README.md](efi/README.md)；完整的排错历程见
 [docs/EXPERIMENT-LOG.md](docs/EXPERIMENT-LOG.md)。
 
-## 使用步骤（与原实验一致）
+## 使用步骤（首次安装 / 回退）
 
 0. **先备份**：`nvflash --save` 保存原始 VBIOS，创建系统还原点。不要在唯一
    主力工作机上直接试。
@@ -77,9 +84,10 @@ EFI 构建说明见 [efi/README.md](efi/README.md)；完整的排错历程见
    ```powershell
    python tools\uefi_boot_helper.py --arm-oneshot '\EFI\30HX\BOOTX64.EFI' '30HX TU116 FullFuse+Video'
    ```
-3. 重启，让 EFI 执行 FWSEC/Booter/fuse 阶段并交棒 Windows。此时驱动可能报
-   Code 43，这是预期中间状态。
-4. 用管理员 PowerShell 跑 FLR 并重启设备：
+3. 重启，让 EFI 执行 FWSEC/Booter/fuse/FLR 并交棒 Windows；v9 正常情况下
+   进入桌面时驱动已是 `Status=OK`，无 Code 43。
+4. 如果使用了旧 EFI 或 EFI FLR 失败，设备可能显示 Code 43；用管理员
+   PowerShell 跑兜底 FLR 并重启设备：
    ```powershell
    .\scripts\flr_30hx.ps1 -Apply -RestartPnp
    ```
@@ -96,8 +104,23 @@ EFI 构建说明见 [efi/README.md](efi/README.md)；完整的排错历程见
    任务管理器的 GPU 页面/性能计数器会出现 `videoencode` 占用。空闲时显存和
    利用率回到 0 是正常的；本卡没有接显示器。
 
-**重启以后解锁消失。** 如果要在每次开机自动重放，目前还缺“fuse 完成后自动
-FLR”这一层；这一步尚在整理（见 TODO）。
+### 每次开机自动重放（本机已实测）
+
+1. 管理员运行 `.\scripts\install_gen2_task.ps1`，注册 SYSTEM 启动任务
+   `\CMP30HX\CMP30HX-PCIeGen2-AutoStart`。
+2. 运行一次 `python .\scripts\bootnext_arm.py`（或让任务运行一次）。它把
+   `\EFI\30HX\BOOTX64.EFI` 放在 `Boot0004`，从 BootOrder 移除，并设置
+   `BootNext=Boot0004`。
+3. 重启。之后每次成功开机，任务会重新设置下一次的 `BootNext`。
+
+**本机固件（MSI H81M-E33 V6.8）会在 BootNext 启动后改写 BootOrder**，
+所以不能依赖把 EFI 固定排在 BootOrder 第一位；上面“每次重新 arm BootNext”
+的闭环已经连续两次实际重启验证（`BootCurrent=4`、EFI FLR Ok、无 Code 43、
+任务重新 arming 成功）。BootOrder 保持 Windows 原始顺序。
+
+如果 EFI 卡住：长按电源，开机按 F11 选择 **Windows Boot Manager**。或准备
+另一系统运行 `python scripts\uefi_boot_helper.py --cancel-next`，/或直接
+删除 EFI 目录。
 
 ## 安全与限制
 
@@ -119,7 +142,7 @@ FLR”这一层；这一步尚在整理（见 TODO）。
 
 ```
 efi/       TU116 EFI 源码补丁、构建说明、FWSEC/Booter 提取脚本
-scripts/   FLR 修复、Gen2 运行时解锁、验证、MMIO 探测
+scripts/   EFI FLR 兜底、Gen2、开机自动重放（BootNext arm）、验证、MMIO 探测
 tools/     uefi_boot_helper.py（来自 cat3399，MIT）
 docs/      结果与实验记录
 evidence/  脱敏后的关键日志/寄存器读回/验证输出
@@ -134,10 +157,11 @@ licenses/  上游许可证副本
 This is a single-card experimental port of Cyridd/cmpunlocker's volatile
 fuse-shadow unlock to the CMP 30HX (TU116-100). On the tested ASUS CMP 30HX it
 unlocks 22→24 SMs, NVDEC (H.264/HEVC/VP9), and NVENC (h264/hevc), plus PCIe
-Gen2; nothing is permanently written. Windows boots with Code 43 until a PCIe
-FLR is applied; the unlock disappears on reboot. Display output (DP/DVI) is
-not unlocked and Gen3 is blocked by the H81 test host. Do not use on a
-machine you cannot recover.
+  Gen2; nothing is permanently written. A v9 EFI-side PCIe FLR lets the
+  Windows driver start without Code 43, and a SYSTEM startup task re-arms a
+  one-shot BootNext entry every boot to replay the EFI. Display output (DP/DVI)
+  is not unlocked and Gen3 is blocked by the H81 test host. Do not use on a
+  machine you cannot recover.
 
 ## Credits / 致谢
 

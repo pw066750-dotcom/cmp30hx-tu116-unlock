@@ -1,32 +1,62 @@
-﻿30HX (TU116) volatile fuse-shadow unlock — succeeded on 2026-12-27 10:36-10:43
-============================================================================
-Method: custom UEFI EFI (Cyridd/cmpunlocker TU116 port, work/cmpunlocker-30hx)
-  v8 SHA256 333C246C43B3AA75878C90B3AB173A2C76C96A99E40E92ADC054D2D4831361D5:
-  - TU116 FWSEC extracted from own VBIOS; TU116 Booter image (0xe600 / boundary 0x8400 / sig@0x8600);
-    6 GiB WprMetadata; 4-gate TU116 falcgen payload; full fuse stage:
-    re-sense rows, EN_SW_OVERRIDE=1, shadow restore, clear video disables + TPC0 + Gen3 policies.
-  - EFI completed with CMPUNLOCKER-FUSE: RESULT Ok(()) sms=24 LCAP=00453d03 (L0000008.LOG).
-  - Windows booted with Code 43; runtime PCIe FLR + pnputil restart-device (scripts/flr_30hx.ps1)
-    recovered the driver (Status OK, nvidia-smi works).
+CMP 30HX (TU116) volatile fuse-shadow unlock — final validated state
+====================================================================
+Tested 2026-12-27 on ASUS CMP 30HX (TU116-100-A1, 6GB, VBIOS 90.16.58.00.21),
+MSI H81M-E33 V6.8 / i5-4590, Windows 11 26300, RainCandy 621.51.
 
-Post-FLR MMIO readback (evidence/mmio/post-v8-afterflr-fuses.json):
-  OPT_NVDEC_DISABLE=0    STATUS_OPT_NVDEC=0x6   (was 7 / 7)
-  OPT_NVENC_DISABLE=0    STATUS_OPT_NVENC=0x2   (was 3 / 3)
+Method / boot chain
+-------------------
+1. One-shot BootNext -> \EFI\30HX\BOOTX64.EFI (v9, SHA256
+   F8C7CAD25082D95B62B83E7CC3866AF897922C7F38D11FBE67DCA4C092A380ED).
+2. TU116 FWSEC + TU116 Booter + 6GiB WprMetadata + four-gate payload ->
+   full fuse-shadow stage (Row0/1 re-sense, EN_SW_OVERRIDE=1) -> post-fuse
+   PCIe FLR inside the EFI -> handoff to Windows.
+   Evidence: evidence/pre-efi/L0000013.LOG
+     CMPUNLOCKER-FUSE: RESULT Ok(())
+     CMPUNLOCKER-FLR: RESULT Ok id=218910de cmd=0002 devctl=2900 mismatches=0
+3. Windows starts Status=OK, no Code 43. The SYSTEM startup task sees
+   "nvidia-smi already ready at startup (no FLR needed)", re-applies Gen2,
+   and re-arms one-shot BootNext=Boot0004 for the next boot.
+   evidence/automation/unlock-autostart.log (2026-12-27 12:17:06..14)
+4. Because this firmware rewrites BootOrder after a BootNext boot,
+   scripts/bootnext_arm.py removes Boot0004 from BootOrder and sets
+   BootNext=Boot0004 each boot. BootOrder remains the normal Windows order.
+   BootCurrent=4 confirmed; BootNext re-armed again for the following boot.
+
+Post-FLR readback (evidence/mmio/post-v9-afterflr-fuses.json)
+-------------------------------------------------------------
+  OPT_NVDEC_DISABLE=0        STATUS_OPT_NVDEC=0x6     (was 7 / 7)
+  OPT_NVENC_DISABLE=0        STATUS_OPT_NVENC=0x2     (was 3 / 3)
   OPT_VIDEO_021274=0
-  OPT_TPC_GPC0_DISABLE=0 STATUS_OPT_TPC_GPC0=0x30 (was 0x31)
+  OPT_TPC_GPC0_DISABLE=0     STATUS_OPT_TPC_GPC0=0x30 (was 0x31)
   OPT_SM_TTU_EN=1; OPT_SM_SPEED_SELECT_*=0
   OPT_DISABLE_GEN3_SPEED=0; OPT_PCIE_BOOT_GEN3_DISABLE=0; OPT_PCIE_BOOT_GEN23_DISABLE=0
   OPT_DISPLAY_DISABLE=1 (display engine untouched / not unlocked)
 
-Functional tests after FLR (evidence/post-unlock):
-  CUDA multiprocessor_count = 24 (was 22)                       cuda-device.json
-  D3D11VA HW decode H.264/HEVC/VP9: 60 frames each, exit 0     *-d3d11va.log
-  CUDA NVDEC H.264/HEVC/VP9: format supported: yes, exit 0     *-cuda.log
-  h264_nvenc / hevc_nvenc: Nvenc initialized; 30 frames encoded; exit 0   encode-*.log
-  PCIe Gen2 re-applied via gen2_30hx.ps1 -Apply: vgabench H2D 5.65 / D2H 5.92 GB/s
-  Re-tested h264 D3D11VA + h264_nvenc after Gen2 retrain: both still success.
+Functional verification (evidence/post-unlock/verify-autoarm-loop.txt)
+---------------------------------------------------------------------
+  9/9 PASS: CUDA SM=24; D3D11VA H264/HEVC/VP9; CUDA NVDEC H264/HEVC/VP9;
+            h264_nvenc/hevc_nvenc 30 frames each.
+  vgabench Gen2: H2D 5.65 GB/s / D2H 5.92 GB/s.
+  PotPlayer (high-performance GPU) 720p HEVC playback: NVIDIA GPU Engine
+  videodecode 2.3%, nvidia-smi Decoder 1-2%, memory 703 MiB
+  (evidence/post-unlock/potplayer-gpu-check-113820.txt).
+  Wallpaper Engine: starts before the startup task, is NOT restarted on the
+  v9 EFI-FLR path, and has engine entries on the NVIDIA LUID + ~707 MiB.
 
-Not achieved: display output / iGPU-independent display (OPT_DISPLAY_DISABLE=1);
-               Gen3 link (host MSI H81M-E33 root port max Gen2).
-All state is volatile. A reboot returns to stock; no VBIOS or OTP write issued
-(FUSEWDATA=0, no fuse write command; TPC/video values revert on reboot before unlock).
+Automation file list
+--------------------
+  scripts/bootnext_arm.py          remove EFI slot from BootOrder, set BootNext
+  scripts/gen2_autostart.ps1       SYSTEM task: wait -> fallback FLR if needed ->
+                                    Gen2 -> re-arm BootNext -> conditional WE restart
+  scripts/install_gen2_task.ps1    register \CMP30HX\CMP30HX-PCIeGen2-AutoStart
+  scripts/uefi_boot_helper.py      UEFI BootNext/BootOrder helper (cat3399, MIT)
+
+Still not achieved / limits
+---------------------------
+  Display output (DP/DVI) is NOT unlocked; desktop stays on Intel iGPU.
+  Gen3 cannot train on this H81 host (root port max Gen2).
+  Sleep/hibernate and multi-day reliability not systematically tested.
+
+Safety: volatile fuse-shadow only; FUSEWDATA=0, no OTP/fuse-write command, no
+VBIOS flash. A full reboot returns to stock, then the EFI replay restores the
+unlock. No prebuilt EFI or NVIDIA firmware is included in this repo.

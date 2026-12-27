@@ -1,4 +1,5 @@
-# Install a SYSTEM scheduled task that re-applies the volatile 30HX Gen2 state at every boot.
+# Install a SYSTEM startup task: after the v8 EFI unlock, auto-FLR a Code 43
+# device, wait for nvidia-smi, then re-apply the volatile 30HX Gen2 state.
 $ErrorActionPreference = 'Stop'
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Administrator required' }
 $root = Split-Path -Parent $PSScriptRoot
@@ -22,7 +23,7 @@ $trigger = New-ScheduledTaskTrigger -AtStartup
 $principal = New-ScheduledTaskPrincipal -UserId 'NT AUTHORITY\SYSTEM' -LogonType ServiceAccount -RunLevel Highest
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
     -ExecutionTimeLimit (New-TimeSpan -Minutes 10) -MultipleInstances IgnoreNew
-$desc = 'CMP 30HX: re-apply volatile PCIe Gen2 runtime unlock at boot (bars/PCIe regs via temporary inpoutx64+WinRing0; no VBIOS/fuse writes). Uninstall with scripts\uninstall_gen2_task.ps1.'
+$desc = 'CMP 30HX full-boot autostart: after v8 EFI fuse unlock, detect Code 43 -> runtime PCIe FLR + PnP restart -> wait nvidia-smi -> re-apply volatile Gen2 x16. Uses temporary inpoutx64+WinRing0; no VBIOS/fuse writes. Uninstall with scripts\uninstall_gen2_task.ps1.'
 Register-ScheduledTask -TaskName $taskName -TaskPath $taskPath -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Description $desc -Force | Out-Null
 Export-ScheduledTask -TaskName $taskName -TaskPath $taskPath | Set-Content -LiteralPath (Join-Path $root 'backups\scheduled-tasks\CMP30HX-PCIeGen2-AutoStart.installed.xml') -Encoding UTF8
 Get-ScheduledTask -TaskName $taskName -TaskPath $taskPath | Select-Object TaskPath,TaskName,State,@{n='User';e={$_.Principal.UserId}},@{n='RunLevel';e={$_.Principal.RunLevel}} | Format-List

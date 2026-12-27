@@ -1,0 +1,308 @@
+﻿{
+    "timestamp":  "2026-12-27T12:06:39.5982513+08:00",
+    "bar0":  "0xF6000000",
+    "reads_only":  true,
+    "note":  "First successful read-only BAR0 probe using inpoutx64 MapPhysToLin. No MMIO writes.",
+    "registers":  {
+                      "NV_PMC_BOOT_0":  {
+                                            "offset":  "0x0",
+                                            "value":  "0x168000A1",
+                                            "value_int":  377487521
+                                        },
+                      "FUSECTRL":  {
+                                       "offset":  "0x21000",
+                                       "value":  "0xC0040000",
+                                       "value_int":  3221487616
+                                   },
+                      "FUSE_EN_SW_OVERRIDE":  {
+                                                  "offset":  "0x21040",
+                                                  "value":  "0x00000001",
+                                                  "value_int":  1
+                                              },
+                      "FUSE_DEBUGCTRL":  {
+                                             "offset":  "0x21060",
+                                             "value":  "0x00000000",
+                                             "value_int":  0
+                                         },
+                      "FUSE_PLM_0D4":  {
+                                           "offset":  "0x210D4",
+                                           "value":  "0xFFFFFFFC",
+                                           "value_int":  4294967292
+                                       },
+                      "FUSE_PLM_0D8":  {
+                                           "offset":  "0x210D8",
+                                           "value":  "0xFFFFFF8F",
+                                           "value_int":  4294967183
+                                       },
+                      "FUSE_PLM_0DC_FLOORSWEEP":  {
+                                                      "offset":  "0x210DC",
+                                                      "value":  "0xFFFFFF8F",
+                                                      "value_int":  4294967183
+                                                  },
+                      "FUSE_PLM_0E0_DEBUGCTRL":  {
+                                                     "offset":  "0x210E0",
+                                                     "value":  "0xFFFFFFEF",
+                                                     "value_int":  4294967279
+                                                 },
+                      "FUSE_PLM_0E4_FUSETIME":  {
+                                                    "offset":  "0x210E4",
+                                                    "value":  "0xFFFFFF8F",
+                                                    "value_int":  4294967183
+                                                },
+                      "FUSE_PLM_0F4_WDATA":  {
+                                                 "offset":  "0x210F4",
+                                                 "value":  "0xFFFFFF8F",
+                                                 "value_int":  4294967183
+                                             },
+                      "OPT_DISABLE_GEN3_SPEED":  {
+                                                     "offset":  "0x21250",
+                                                     "value":  "0x00000000",
+                                                     "value_int":  0
+                                                 },
+                      "OPT_PCIE_BOOT_GEN23_DISABLE":  {
+                                                          "offset":  "0x2157C",
+                                                          "value":  "0x00000000",
+                                                          "value_int":  0
+                                                      },
+                      "OPT_PCIE_BOOT_GEN3_DISABLE":  {
+                                                         "offset":  "0x21580",
+                                                         "value":  "0x00000000",
+                                                         "value_int":  0
+                                                     },
+                      "OPT_PCIE_DEVIDA":  {
+                                              "offset":  "0x214D8",
+                                              "value":  "0x00002189",
+                                              "value_int":  8585
+                                          },
+                      "OPT_PCIE_DEVIDB":  {
+                                              "offset":  "0x2156C",
+                                              "value":  "0x000021C9",
+                                              "value_int":  8649
+                                          },
+                      "OPT_DEVID_SW_OVERRIDE_DIS":  {
+                                                        "offset":  "0x21584",
+                                                        "value":  "0x00000001",
+                                                        "value_int":  1
+                                                    },
+                      "OPT_TPC_GPC0_DISABLE":  {
+                                                   "offset":  "0x21760",
+                                                   "value":  "0x00000000",
+                                                   "value_int":  0
+                                               },
+                      "OPT_SM_TTU_EN":  {
+                                            "offset":  "0x21168",
+                                            "value":  "0x00000001",
+                                            "value_int":  1
+                                        },
+                      "OPT_SM_SPEED_SELECT_0":  {
+                                                    "offset":  "0x217D4",
+                                                    "value":  "0x00000000",
+                                                    "value_int":  0
+                                                },
+                      "OPT_SM_SPEED_SELECT_6":  {
+                                                    "offset":  "0x217EC",
+                                                    "value":  "0x00000000",
+                                                    "value_int":  0
+                                                },
+                      "OPT_TPC_GPC1_DISABLE":  {
+                                                   "offset":  "0x21764",
+                                                   "value":  "0x00000000",
+                                                   "value_int":  0
+                                               },
+                      "OPT_TPC_GPC2_DISABLE":  {
+                                                   "offset":  "0x21768",
+                                                   "value":  "0x00000000",
+                                                   "value_int":  0
+                                               },
+                      "OPT_TPC_GPC0_DEFECTIVE":  {
+                                                     "offset":  "0x215C8",
+                                                     "value":  "0x00000000",
+                                                     "value_int":  0
+                                                 },
+                      "OPT_TPC_GPC1_DEFECTIVE":  {
+                                                     "offset":  "0x21508",
+                                                     "value":  "0x00000000",
+                                                     "value_int":  0
+                                                 },
+                      "OPT_TPC_GPC2_DEFECTIVE":  {
+                                                     "offset":  "0x2150C",
+                                                     "value":  "0x00000000",
+                                                     "value_int":  0
+                                                 },
+                      "OPT_TPC_GPC0_DISABLE_CP":  {
+                                                      "offset":  "0x21230",
+                                                      "value":  "0x00000000",
+                                                      "value_int":  0
+                                                  },
+                      "OPT_TPC_GPC1_DISABLE_CP":  {
+                                                      "offset":  "0x21504",
+                                                      "value":  "0x00000000",
+                                                      "value_int":  0
+                                                  },
+                      "OPT_TPC_GPC2_DISABLE_CP":  {
+                                                      "offset":  "0x215F4",
+                                                      "value":  "0x00000000",
+                                                      "value_int":  0
+                                                  },
+                      "CTRL_OPT_TPC_GPC0":  {
+                                                "offset":  "0x21838",
+                                                "value":  "0x00000000",
+                                                "value_int":  0
+                                            },
+                      "CTRL_OPT_TPC_GPC1":  {
+                                                "offset":  "0x2183C",
+                                                "value":  "0x00000000",
+                                                "value_int":  0
+                                            },
+                      "CTRL_OPT_TPC_GPC2":  {
+                                                "offset":  "0x21840",
+                                                "value":  "0x00000000",
+                                                "value_int":  0
+                                            },
+                      "STATUS_OPT_TPC_GPC0":  {
+                                                  "offset":  "0x21C38",
+                                                  "value":  "0x00000030",
+                                                  "value_int":  48
+                                              },
+                      "STATUS_OPT_TPC_GPC1":  {
+                                                  "offset":  "0x21C3C",
+                                                  "value":  "0x00000030",
+                                                  "value_int":  48
+                                              },
+                      "STATUS_OPT_TPC_GPC2":  {
+                                                  "offset":  "0x21C40",
+                                                  "value":  "0x00000030",
+                                                  "value_int":  48
+                                              },
+                      "OPT_NVDEC_DISABLE":  {
+                                                "offset":  "0x21378",
+                                                "value":  "0x00000000",
+                                                "value_int":  0
+                                            },
+                      "OPT_NVENC_DISABLE":  {
+                                                "offset":  "0x21414",
+                                                "value":  "0x00000000",
+                                                "value_int":  0
+                                            },
+                      "OPT_VIDEO_021274":  {
+                                               "offset":  "0x21274",
+                                               "value":  "0x00000000",
+                                               "value_int":  0
+                                           },
+                      "STATUS_OPT_NVDEC":  {
+                                               "offset":  "0x21C24",
+                                               "value":  "0x00000006",
+                                               "value_int":  6
+                                           },
+                      "STATUS_OPT_NVENC":  {
+                                               "offset":  "0x21D68",
+                                               "value":  "0x00000002",
+                                               "value_int":  2
+                                           },
+                      "FLOORSWEEP_PLM":  {
+                                             "offset":  "0x210DC",
+                                             "value":  "0xFFFFFF8F",
+                                             "value_int":  4294967183
+                                         },
+                      "OPT_DISPLAY_DISABLE":  {
+                                                  "offset":  "0x2137C",
+                                                  "value":  "0x00000001",
+                                                  "value_int":  1
+                                              },
+                      "OPT_DISPLAY_DISABLE_CP":  {
+                                                     "offset":  "0x2124C",
+                                                     "value":  "0x00000001",
+                                                     "value_int":  1
+                                                 },
+                      "OPT_DISPLAY_DEFECTIVE":  {
+                                                    "offset":  "0x215D8",
+                                                    "value":  "0x00000001",
+                                                    "value_int":  1
+                                                },
+                      "OPT_CTRL_OPT_DISPLAY":  {
+                                                   "offset":  "0x21804",
+                                                   "value":  "0x00000001",
+                                                   "value_int":  1
+                                               },
+                      "XVE_ID":  {
+                                     "offset":  "0x88000",
+                                     "value":  "0x218910DE",
+                                     "value_int":  562630878
+                                 },
+                      "PRIV_MISC_1":  {
+                                          "offset":  "0x8841C",
+                                          "value":  "0xE0B4AD00",
+                                          "value_int":  3769937152
+                                      },
+                      "XVE_VSEC_HIERARCHY":  {
+                                                 "offset":  "0x88610",
+                                                 "value":  "0x00000001",
+                                                 "value_int":  1
+                                             },
+                      "XVE_OVR":  {
+                                      "offset":  "0x8872C",
+                                      "value":  "0x00000006",
+                                      "value_int":  6
+                                  },
+                      "XVE_B_PLM":  {
+                                        "offset":  "0x88AB4",
+                                        "value":  "0xFFFFFFEF",
+                                        "value_int":  4294967279
+                                    },
+                      "LNK_CAP":  {
+                                      "offset":  "0x88084",
+                                      "value":  "0x00453D02",
+                                      "value_int":  4537602
+                                  },
+                      "LNK_CAP2":  {
+                                       "offset":  "0x880A4",
+                                       "value":  "0x00000006",
+                                       "value_int":  6
+                                   },
+                      "LINK_CONFIG_0":  {
+                                            "offset":  "0x8C040",
+                                            "value":  "0x80085800",
+                                            "value_int":  2148030464
+                                        },
+                      "PL_LINK_RATE":  {
+                                           "offset":  "0x8C1C0",
+                                           "value":  "0x00240036",
+                                           "value_int":  2359350
+                                       },
+                      "CYA_0":  {
+                                    "offset":  "0x8C2C0",
+                                    "value":  "0x068731B3",
+                                    "value_int":  109523379
+                                },
+                      "XP3G_PLM":  {
+                                       "offset":  "0x8E1B0",
+                                       "value":  "0xFFFFFFEF",
+                                       "value_int":  4294967279
+                                   },
+                      "PDISP_FE_CLASSES":  {
+                                               "offset":  "0x610000",
+                                               "value":  "0xBADF1301",
+                                               "value_int":  3135181569
+                                           },
+                      "PDISP_HW_SYS_CAP":  {
+                                               "offset":  "0x610060",
+                                               "value":  "0xBADF1301",
+                                               "value_int":  3135181569
+                                           },
+                      "FECS_PLM":  {
+                                       "offset":  "0x409650",
+                                       "value":  "0xFFFFFF8F",
+                                       "value_int":  4294967183
+                                   },
+                      "SS0":  {
+                                  "offset":  "0x409664",
+                                  "value":  "0x00020000",
+                                  "value_int":  131072
+                              },
+                      "SS1":  {
+                                  "offset":  "0x40966C",
+                                  "value":  "0x00000005",
+                                  "value_int":  5
+                              }
+                  }
+}

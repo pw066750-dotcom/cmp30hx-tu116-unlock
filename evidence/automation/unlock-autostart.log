@@ -1,0 +1,322 @@
+﻿[2026-12-27 11:13:42] ==== full unlock autostart begin ====
+[2026-12-27 11:13:42] nvidia-smi already ready at startup (no FLR needed)
+[2026-12-27 11:13:44] invoking gen2_30hx.ps1 -Apply
+11:13:46.027 GPU 01:00.0 id=0x218910DE
+11:13:46.082 GPU PCIe cap=0x78 root=0xA0
+11:13:46.119 BAR0=0xF6000000 PMC_BOOT_0=0x168000A1
+11:13:46.206 PRE: GPU LnkCap=0x00453D02 LnkCap2=0x6 LnkCtl2=0x2 LnkSta=0x1102; root LnkCap2=0x6
+11:13:46.226 DevCtl MRRS set: 0x2110 -> 0x2110
+11:13:46.249 WR PRIV_MISC_1              -> 0xE0B4AD00 readback=0xE0B4AD00
+11:13:46.252 WR CYA_0                    -> 0x068731B3 readback=0x068731B3
+11:13:46.253 WR LINK_CONFIG_0            -> 0x80085800 readback=0x80085800
+11:13:46.254 WR PL_LINK_RATE             -> 0x00240036 readback=0x00240036
+11:13:46.255 WR XVE_OVR                  -> 0x00000006 readback=0x00000006
+11:13:46.325 WR LNK_CAP                  -> 0x00453D02 readback=0x00453D02
+11:13:46.327 WR LNK_CAP2                 -> 0x00000006 readback=0x00000006
+11:13:46.328 WR XVE_F0                   -> 0x00000006 readback=0x00000002
+11:13:46.329 WARN: XVE_F0 write=0x00000006 readback=0x00000002 (masked/accepted as upstream does not assert this)
+11:13:46.330 WR LNK_CTL2_MMIO            -> 0x00010002 readback=0x00010002
+11:13:46.338 GPU TLS -> 2: 0x0002
+11:13:46.340 ROOT TLS -> 2: 0x0042
+11:13:46.342 GPU LnkCtl: 0x0140 -> 0x0140
+11:13:46.343 ROOT LnkCtl: 0x0040 -> 0x0140
+11:13:46.516 Retrain attempt 1: speed=2 width=16
+11:13:46.517 SUCCESS: PCIe Gen2 x16 negotiated
+11:13:46.531 post saved: C:\30hxdrv\evidence\mmio\gen2-autostart-full-20261227-111344-post.json
+
+[2026-12-27 11:13:47] gen2_30hx.ps1 exit code = 0, tag = autostart-full-20261227-111344
+[2026-12-27 11:13:47] RESULT: SUCCESS (FLR/recovery + PCIe Gen2 x16 reapplied)
+[2026-12-27 11:16:24] ==== full unlock autostart begin ====
+[2026-12-27 11:16:26] device state=Error/CM_PROB_FAILED_POST_START
+[2026-12-27 11:16:26] Code 43 detected after EFI; invoking runtime FLR + PnP restart
+11:16:30.103 GPU 01:00.0 id=0x218910DE
+11:16:30.134 PCIe cap=0x78 DevCap=0x112C8DE1 FLRCap=1 DevCap2=0x00040813 DevCtl=0x2110 DevSta=0x0010 Cmd=0x0400
+11:16:30.155 PM cap=0x60 PMCSR=0x000B state=D3
+11:16:30.212 PMCSR after force-D0=0x0008 state=D0
+11:16:30.212 step 1: clear BME (PCI command bit 2)
+11:16:30.212 command now=0x0400
+11:16:30.212 step 2: wait Transactions Pending (DevSta bit5) clear
+11:16:30.212 TransactionsPendingClear=True
+11:16:30.212 step 3: write DevCtl.FLR bit15; then 100ms total silence from function
+11:16:30.340 FLR write issued and 100ms elapsed; waiting for config-readable identity
+11:16:30.344 identity after FLR=0x218910DE
+11:16:30.346 step 4: restore BARs and command (BME remains off, as in nv-uefi flr_phase)
+11:16:30.372 restored id=0x218910DE cmd=0x0400 devctl=0x2110
+11:16:30.378 step 5: FLR sequence complete
+11:16:30.406 PMCSR restored with D0: 0x0008
+11:16:32.412 step 6: pnputil /restart-device
+11:16:32.430 pnputil: Microsoft PnP 工具
+11:16:32.432 pnputil: 
+11:16:40.206 pnputil: 正在重启设备:         PCI\VEN_10DE&DEV_2189&SUBSYS_88051043&REV_A1\4&1610f4f8&0&0008
+11:16:43.860 pnputil: 已成功重启设备。
+11:16:44.168 pnputil: 
+11:16:59.684 post-restart Status=OK Problem=CM_PROB_NONE
+11:17:00.928 log: C:\30hxdrv\evidence\flr\flr-20261227-111628.log
+
+[2026-12-27 11:17:02] flr_30hx.ps1 exit code = 0
+[2026-12-27 11:17:02] driver recovered after FLR
+[2026-12-27 11:17:05] invoking gen2_30hx.ps1 -Apply
+11:17:08.973 GPU 01:00.0 id=0x218910DE
+11:17:09.037 GPU PCIe cap=0x78 root=0xA0
+11:17:09.107 BAR0=0xF6000000 PMC_BOOT_0=0x168000A1
+11:17:09.511 PRE: GPU LnkCap=0x00453D02 LnkCap2=0x6 LnkCtl2=0x2 LnkSta=0x1101; root LnkCap2=0x6
+11:17:09.635 DevCtl MRRS set: 0x2110 -> 0x2110
+11:17:09.683 WR PRIV_MISC_1              -> 0xE0B4AD00 readback=0xE0B4AD00
+11:17:09.689 WR CYA_0                    -> 0x068731B3 readback=0x068731B3
+11:17:09.698 WR LINK_CONFIG_0            -> 0x80085800 readback=0x80085800
+11:17:09.703 WR PL_LINK_RATE             -> 0x00240036 readback=0x00240036
+11:17:09.705 WR XVE_OVR                  -> 0x00000006 readback=0x00000006
+11:17:09.771 WR LNK_CAP                  -> 0x00453D02 readback=0x00453D02
+11:17:09.773 WR LNK_CAP2                 -> 0x00000006 readback=0x00000006
+11:17:09.776 WR XVE_F0                   -> 0x00000006 readback=0x00000002
+11:17:09.779 WARN: XVE_F0 write=0x00000006 readback=0x00000002 (masked/accepted as upstream does not assert this)
+11:17:09.782 WR LNK_CTL2_MMIO            -> 0x00000002 readback=0x00000002
+11:17:09.795 GPU TLS -> 2: 0x0002
+11:17:09.798 ROOT TLS -> 2: 0x0042
+11:17:09.801 GPU LnkCtl: 0x0140 -> 0x0140
+11:17:09.803 ROOT LnkCtl: 0x0040 -> 0x0140
+11:17:09.944 Retrain attempt 1: speed=2 width=16
+11:17:09.947 SUCCESS: PCIe Gen2 x16 negotiated
+11:17:09.967 post saved: C:\30hxdrv\evidence\mmio\gen2-autostart-full-20261227-111705-post.json
+
+[2026-12-27 11:17:10] gen2_30hx.ps1 exit code = 0, tag = autostart-full-20261227-111705
+[2026-12-27 11:17:10] RESULT: SUCCESS (FLR/recovery + PCIe Gen2 x16 reapplied)
+[2026-12-27 11:23:15] ==== full unlock autostart begin ====
+[2026-12-27 11:23:17] device state=Error/CM_PROB_FAILED_POST_START
+[2026-12-27 11:23:17] Code 43 detected after EFI; invoking runtime FLR + PnP restart
+11:23:24.487 GPU 01:00.0 id=0x218910DE
+11:23:24.573 PCIe cap=0x78 DevCap=0x112C8DE1 FLRCap=1 DevCap2=0x00040813 DevCtl=0x2110 DevSta=0x0010 Cmd=0x0400
+11:23:24.592 PM cap=0x60 PMCSR=0x000B state=D3
+11:23:24.651 PMCSR after force-D0=0x0008 state=D0
+11:23:24.653 step 1: clear BME (PCI command bit 2)
+11:23:24.657 command now=0x0400
+11:23:24.658 step 2: wait Transactions Pending (DevSta bit5) clear
+11:23:24.662 TransactionsPendingClear=True
+11:23:24.663 step 3: write DevCtl.FLR bit15; then 100ms total silence from function
+11:23:24.792 FLR write issued and 100ms elapsed; waiting for config-readable identity
+11:23:24.874 identity after FLR=0x218910DE
+11:23:24.877 step 4: restore BARs and command (BME remains off, as in nv-uefi flr_phase)
+11:23:24.975 restored id=0x218910DE cmd=0x0400 devctl=0x2110
+11:23:24.996 step 5: FLR sequence complete
+11:23:25.026 PMCSR restored with D0: 0x0008
+11:23:27.044 step 6: pnputil /restart-device
+11:23:27.180 pnputil: Microsoft PnP 工具
+11:23:27.182 pnputil: 
+11:23:31.274 pnputil: 正在重启设备:         PCI\VEN_10DE&DEV_2189&SUBSYS_88051043&REV_A1\4&1610f4f8&0&0008
+11:23:31.591 pnputil: 已成功重启设备。
+11:23:31.659 pnputil: 
+11:23:37.567 post-restart Status=OK Problem=CM_PROB_NONE
+11:23:38.227 log: C:\30hxdrv\evidence\flr\flr-20261227-112320.log
+
+[2026-12-27 11:23:38] flr_30hx.ps1 exit code = 0
+[2026-12-27 11:23:39] driver recovered after FLR
+[2026-12-27 11:23:41] invoking gen2_30hx.ps1 -Apply
+11:23:43.781 GPU 01:00.0 id=0x218910DE
+11:23:43.849 GPU PCIe cap=0x78 root=0xA0
+11:23:43.895 BAR0=0xF6000000 PMC_BOOT_0=0x168000A1
+11:23:44.126 PRE: GPU LnkCap=0x00453D02 LnkCap2=0x6 LnkCtl2=0x2 LnkSta=0x1101; root LnkCap2=0x6
+11:23:44.157 DevCtl MRRS set: 0x2110 -> 0x2110
+11:23:44.204 WR PRIV_MISC_1              -> 0xE0B4AD00 readback=0xE0B4AD00
+11:23:44.217 WR CYA_0                    -> 0x068731B3 readback=0x068731B3
+11:23:44.225 WR LINK_CONFIG_0            -> 0x80085800 readback=0x80085800
+11:23:44.231 WR PL_LINK_RATE             -> 0x00240036 readback=0x00240036
+11:23:44.235 WR XVE_OVR                  -> 0x00000006 readback=0x00000006
+11:23:44.299 WR LNK_CAP                  -> 0x00453D02 readback=0x00453D02
+11:23:44.301 WR LNK_CAP2                 -> 0x00000006 readback=0x00000006
+11:23:44.302 WR XVE_F0                   -> 0x00000006 readback=0x00000002
+11:23:44.304 WARN: XVE_F0 write=0x00000006 readback=0x00000002 (masked/accepted as upstream does not assert this)
+11:23:44.306 WR LNK_CTL2_MMIO            -> 0x00000002 readback=0x00000002
+11:23:44.314 GPU TLS -> 2: 0x0002
+11:23:44.316 ROOT TLS -> 2: 0x0042
+11:23:44.318 GPU LnkCtl: 0x0140 -> 0x0140
+11:23:44.319 ROOT LnkCtl: 0x0040 -> 0x0140
+11:23:44.488 Retrain attempt 1: speed=2 width=16
+11:23:44.489 SUCCESS: PCIe Gen2 x16 negotiated
+11:23:44.504 post saved: C:\30hxdrv\evidence\mmio\gen2-autostart-full-20261227-112341-post.json
+
+[2026-12-27 11:23:45] gen2_30hx.ps1 exit code = 0, tag = autostart-full-20261227-112341
+[2026-12-27 11:23:45] RESULT: SUCCESS (FLR/recovery + PCIe Gen2 x16 reapplied)
+[2026-12-27 11:30:26] ==== full unlock autostart begin ====
+[2026-12-27 11:30:26] nvidia-smi already ready at startup (no FLR needed)
+[2026-12-27 11:30:28] invoking gen2_30hx.ps1 -Apply
+11:30:30.224 GPU 01:00.0 id=0x218910DE
+11:30:30.276 GPU PCIe cap=0x78 root=0xA0
+11:30:30.363 BAR0=0xF6000000 PMC_BOOT_0=0x168000A1
+11:30:30.563 PRE: GPU LnkCap=0x00453D02 LnkCap2=0x6 LnkCtl2=0x2 LnkSta=0x1102; root LnkCap2=0x6
+11:30:30.596 DevCtl MRRS set: 0x2110 -> 0x2110
+11:30:30.643 WR PRIV_MISC_1              -> 0xE0B4AD00 readback=0xE0B4AD00
+11:30:30.646 WR CYA_0                    -> 0x068731B3 readback=0x068731B3
+11:30:30.648 WR LINK_CONFIG_0            -> 0x80085800 readback=0x80085800
+11:30:30.653 WR PL_LINK_RATE             -> 0x00240036 readback=0x00240036
+11:30:30.657 WR XVE_OVR                  -> 0x00000006 readback=0x00000006
+11:30:30.720 WR LNK_CAP                  -> 0x00453D02 readback=0x00453D02
+11:30:30.724 WR LNK_CAP2                 -> 0x00000006 readback=0x00000006
+11:30:30.726 WR XVE_F0                   -> 0x00000006 readback=0x00000002
+11:30:30.728 WARN: XVE_F0 write=0x00000006 readback=0x00000002 (masked/accepted as upstream does not assert this)
+11:30:30.730 WR LNK_CTL2_MMIO            -> 0x00010002 readback=0x00010002
+11:30:30.744 GPU TLS -> 2: 0x0002
+11:30:30.747 ROOT TLS -> 2: 0x0042
+11:30:30.751 GPU LnkCtl: 0x0140 -> 0x0140
+11:30:30.756 ROOT LnkCtl: 0x0040 -> 0x0140
+11:30:30.909 Retrain attempt 1: speed=2 width=16
+11:30:30.912 SUCCESS: PCIe Gen2 x16 negotiated
+11:30:30.940 post saved: C:\30hxdrv\evidence\mmio\gen2-autostart-full-20261227-113028-post.json
+
+[2026-12-27 11:30:31] gen2_30hx.ps1 exit code = 0, tag = autostart-full-20261227-113028
+[2026-12-27 11:30:31] restarting Wallpaper Engine renderer(s) after GPU recovery: pids=9124
+[2026-12-27 11:30:33] Wallpaper Engine Service restarted
+[2026-12-27 11:30:40] Wallpaper Engine renderer relaunched: pid=3944 start=11:30:33
+[2026-12-27 11:30:40] RESULT: SUCCESS (FLR/recovery + PCIe Gen2 x16 reapplied)
+[2026-12-27 12:03:51] ==== full unlock autostart begin ====
+[2026-12-27 12:03:52] nvidia-smi already ready at startup (no FLR needed)
+[2026-12-27 12:03:54] invoking gen2_30hx.ps1 -Apply
+12:04:00.874 GPU 01:00.0 id=0x218910DE
+12:04:00.961 GPU PCIe cap=0x78 root=0xA0
+12:04:01.072 BAR0=0xF6000000 PMC_BOOT_0=0x168000A1
+12:04:01.462 PRE: GPU LnkCap=0x00453D02 LnkCap2=0x6 LnkCtl2=0x2 LnkSta=0x1101; root LnkCap2=0x6
+12:04:01.516 DevCtl MRRS set: 0x2110 -> 0x2110
+12:04:01.582 WR PRIV_MISC_1              -> 0xE0B4AD00 readback=0xE0B4AD00
+12:04:01.602 WR CYA_0                    -> 0x068731B3 readback=0x068731B3
+12:04:01.607 WR LINK_CONFIG_0            -> 0x80085800 readback=0x80085800
+12:04:01.612 WR PL_LINK_RATE             -> 0x00240036 readback=0x00240036
+12:04:01.654 WR XVE_OVR                  -> 0x00000006 readback=0x00000006
+12:04:01.806 WR LNK_CAP                  -> 0x00453D02 readback=0x00453D02
+12:04:01.811 WR LNK_CAP2                 -> 0x00000006 readback=0x00000006
+12:04:01.814 WR XVE_F0                   -> 0x00000006 readback=0x00000002
+12:04:01.825 WARN: XVE_F0 write=0x00000006 readback=0x00000002 (masked/accepted as upstream does not assert this)
+12:04:01.828 WR LNK_CTL2_MMIO            -> 0x00000002 readback=0x00000002
+12:04:01.839 GPU TLS -> 2: 0x0002
+12:04:01.843 ROOT TLS -> 2: 0x0042
+12:04:01.846 GPU LnkCtl: 0x0140 -> 0x0140
+12:04:01.886 ROOT LnkCtl: 0x0040 -> 0x0140
+12:04:02.136 Retrain attempt 1: speed=2 width=16
+12:04:02.141 SUCCESS: PCIe Gen2 x16 negotiated
+12:04:02.218 post saved: C:\30hxdrv\evidence\mmio\gen2-autostart-full-20261227-120354-post.json
+
+[2026-12-27 12:04:03] gen2_30hx.ps1 exit code = 0, tag = autostart-full-20261227-120354
+[2026-12-27 12:04:03] restarting Wallpaper Engine renderer(s) after GPU recovery: pids=9052
+[2026-12-27 12:04:05] Wallpaper Engine Service restarted
+[2026-12-27 12:04:12] Wallpaper Engine renderer relaunched: pid=19252 start=12:04:05
+[2026-12-27 12:04:12] RESULT: SUCCESS (FLR/recovery + PCIe Gen2 x16 reapplied)
+[2026-12-27 12:07:48] ==== full unlock autostart begin ====
+[2026-12-27 12:07:48] nvidia-smi already ready at startup (no FLR needed)
+[2026-12-27 12:07:50] invoking gen2_30hx.ps1 -Apply
+12:07:51.365 GPU 01:00.0 id=0x218910DE
+12:07:51.406 GPU PCIe cap=0x78 root=0xA0
+12:07:51.457 BAR0=0xF6000000 PMC_BOOT_0=0x168000A1
+12:07:51.580 PRE: GPU LnkCap=0x00453D02 LnkCap2=0x6 LnkCtl2=0x2 LnkSta=0x1102; root LnkCap2=0x6
+12:07:51.603 DevCtl MRRS set: 0x2110 -> 0x2110
+12:07:51.634 WR PRIV_MISC_1              -> 0xE0B4AD00 readback=0xE0B4AD00
+12:07:51.637 WR CYA_0                    -> 0x068731B3 readback=0x068731B3
+12:07:51.639 WR LINK_CONFIG_0            -> 0x80085800 readback=0x80085800
+12:07:51.640 WR PL_LINK_RATE             -> 0x00240036 readback=0x00240036
+12:07:51.641 WR XVE_OVR                  -> 0x00000006 readback=0x00000006
+12:07:51.712 WR LNK_CAP                  -> 0x00453D02 readback=0x00453D02
+12:07:51.714 WR LNK_CAP2                 -> 0x00000006 readback=0x00000006
+12:07:51.715 WR XVE_F0                   -> 0x00000006 readback=0x00000002
+12:07:51.717 WARN: XVE_F0 write=0x00000006 readback=0x00000002 (masked/accepted as upstream does not assert this)
+12:07:51.719 WR LNK_CTL2_MMIO            -> 0x00010002 readback=0x00010002
+12:07:51.728 GPU TLS -> 2: 0x0002
+12:07:51.732 ROOT TLS -> 2: 0x0042
+12:07:51.734 GPU LnkCtl: 0x0140 -> 0x0140
+12:07:51.735 ROOT LnkCtl: 0x0040 -> 0x0140
+12:07:51.883 Retrain attempt 1: speed=2 width=16
+12:07:51.885 SUCCESS: PCIe Gen2 x16 negotiated
+12:07:51.906 post saved: C:\30hxdrv\evidence\mmio\gen2-autostart-full-20261227-120750-post.json
+
+[2026-12-27 12:07:52] gen2_30hx.ps1 exit code = 0, tag = autostart-full-20261227-120750
+[2026-12-27 12:07:52] EFI-side FLR path: driver was ready early; skipping Wallpaper Engine restart
+[2026-12-27 12:07:52] RESULT: SUCCESS (FLR/recovery + PCIe Gen2 x16 reapplied)
+[2026-12-27 12:10:46] ==== full unlock autostart begin ====
+[2026-12-27 12:10:46] nvidia-smi already ready at startup (no FLR needed)
+[2026-12-27 12:10:48] invoking gen2_30hx.ps1 -Apply
+12:10:51.835 GPU 01:00.0 id=0x218910DE
+12:10:51.885 GPU PCIe cap=0x78 root=0xA0
+12:10:51.967 BAR0=0xF6000000 PMC_BOOT_0=0x168000A1
+12:10:52.201 PRE: GPU LnkCap=0x00453D02 LnkCap2=0x6 LnkCtl2=0x2 LnkSta=0x1101; root LnkCap2=0x6
+12:10:52.238 DevCtl MRRS set: 0x2110 -> 0x2110
+12:10:52.270 WR PRIV_MISC_1              -> 0xE0B4AD00 readback=0xE0B4AD00
+12:10:52.274 WR CYA_0                    -> 0x068731B3 readback=0x068731B3
+12:10:52.276 WR LINK_CONFIG_0            -> 0x80085800 readback=0x80085800
+12:10:52.279 WR PL_LINK_RATE             -> 0x00240036 readback=0x00240036
+12:10:52.281 WR XVE_OVR                  -> 0x00000006 readback=0x00000006
+12:10:52.357 WR LNK_CAP                  -> 0x00453D02 readback=0x00453D02
+12:10:52.360 WR LNK_CAP2                 -> 0x00000006 readback=0x00000006
+12:10:52.364 WR XVE_F0                   -> 0x00000006 readback=0x00000002
+12:10:52.368 WARN: XVE_F0 write=0x00000006 readback=0x00000002 (masked/accepted as upstream does not assert this)
+12:10:52.370 WR LNK_CTL2_MMIO            -> 0x00000002 readback=0x00000002
+12:10:52.380 GPU TLS -> 2: 0x0002
+12:10:52.383 ROOT TLS -> 2: 0x0042
+12:10:52.385 GPU LnkCtl: 0x0140 -> 0x0140
+12:10:52.387 ROOT LnkCtl: 0x0040 -> 0x0140
+12:10:52.560 Retrain attempt 1: speed=2 width=16
+12:10:52.565 SUCCESS: PCIe Gen2 x16 negotiated
+12:10:52.587 post saved: C:\30hxdrv\evidence\mmio\gen2-autostart-full-20261227-121048-post.json
+
+[2026-12-27 12:10:53] gen2_30hx.ps1 exit code = 0, tag = autostart-full-20261227-121048
+[2026-12-27 12:10:53] EFI-side FLR path: driver was ready early; skipping Wallpaper Engine restart
+[2026-12-27 12:10:53] RESULT: SUCCESS (FLR/recovery + PCIe Gen2 x16 reapplied)
+[2026-12-27 12:14:05] ==== full unlock autostart begin ====
+[2026-12-27 12:14:05] nvidia-smi already ready at startup (no FLR needed)
+[2026-12-27 12:14:07] invoking gen2_30hx.ps1 -Apply
+12:14:09.176 GPU 01:00.0 id=0x218910DE
+12:14:09.236 GPU PCIe cap=0x78 root=0xA0
+12:14:09.291 BAR0=0xF6000000 PMC_BOOT_0=0x168000A1
+12:14:09.438 PRE: GPU LnkCap=0x00453D02 LnkCap2=0x6 LnkCtl2=0x2 LnkSta=0x1102; root LnkCap2=0x6
+12:14:09.460 DevCtl MRRS set: 0x2110 -> 0x2110
+12:14:09.498 WR PRIV_MISC_1              -> 0xE0B4AD00 readback=0xE0B4AD00
+12:14:09.502 WR CYA_0                    -> 0x068731B3 readback=0x068731B3
+12:14:09.504 WR LINK_CONFIG_0            -> 0x80085800 readback=0x80085800
+12:14:09.505 WR PL_LINK_RATE             -> 0x00240036 readback=0x00240036
+12:14:09.507 WR XVE_OVR                  -> 0x00000006 readback=0x00000006
+12:14:09.572 WR LNK_CAP                  -> 0x00453D02 readback=0x00453D02
+12:14:09.574 WR LNK_CAP2                 -> 0x00000006 readback=0x00000006
+12:14:09.575 WR XVE_F0                   -> 0x00000006 readback=0x00000002
+12:14:09.578 WARN: XVE_F0 write=0x00000006 readback=0x00000002 (masked/accepted as upstream does not assert this)
+12:14:09.584 WR LNK_CTL2_MMIO            -> 0x00010002 readback=0x00010002
+12:14:09.591 GPU TLS -> 2: 0x0002
+12:14:09.593 ROOT TLS -> 2: 0x0042
+12:14:09.598 GPU LnkCtl: 0x0140 -> 0x0140
+12:14:09.601 ROOT LnkCtl: 0x0040 -> 0x0140
+12:14:09.760 Retrain attempt 1: speed=2 width=16
+12:14:09.767 SUCCESS: PCIe Gen2 x16 negotiated
+12:14:09.784 post saved: C:\30hxdrv\evidence\mmio\gen2-autostart-full-20261227-121407-post.json
+
+[2026-12-27 12:14:10] gen2_30hx.ps1 exit code = 0, tag = autostart-full-20261227-121407
+[2026-12-27 12:14:10] EFI-side FLR path: driver was ready early; skipping Wallpaper Engine restart
+ARMED BootNext=Boot0004 (reused); BootOrder=Boot0003/Boot0000/Boot0005/Boot0006/Boot0001
+
+[2026-12-27 12:14:10] BootNext re-arm exit code = 0
+[2026-12-27 12:14:10] RESULT: SUCCESS (FLR/recovery + PCIe Gen2 x16 reapplied)
+[2026-12-27 12:17:06] ==== full unlock autostart begin ====
+[2026-12-27 12:17:06] nvidia-smi already ready at startup (no FLR needed)
+[2026-12-27 12:17:08] invoking gen2_30hx.ps1 -Apply
+12:17:11.819 GPU 01:00.0 id=0x218910DE
+12:17:11.870 GPU PCIe cap=0x78 root=0xA0
+12:17:11.931 BAR0=0xF6000000 PMC_BOOT_0=0x168000A1
+12:17:12.233 PRE: GPU LnkCap=0x00453D02 LnkCap2=0x6 LnkCtl2=0x2 LnkSta=0x1101; root LnkCap2=0x6
+12:17:12.258 DevCtl MRRS set: 0x2110 -> 0x2110
+12:17:12.293 WR PRIV_MISC_1              -> 0xE0B4AD00 readback=0xE0B4AD00
+12:17:12.297 WR CYA_0                    -> 0x068731B3 readback=0x068731B3
+12:17:12.300 WR LINK_CONFIG_0            -> 0x80085800 readback=0x80085800
+12:17:12.301 WR PL_LINK_RATE             -> 0x00240036 readback=0x00240036
+12:17:12.304 WR XVE_OVR                  -> 0x00000006 readback=0x00000006
+12:17:12.371 WR LNK_CAP                  -> 0x00453D02 readback=0x00453D02
+12:17:12.373 WR LNK_CAP2                 -> 0x00000006 readback=0x00000006
+12:17:12.375 WR XVE_F0                   -> 0x00000006 readback=0x00000002
+12:17:12.378 WARN: XVE_F0 write=0x00000006 readback=0x00000002 (masked/accepted as upstream does not assert this)
+12:17:12.379 WR LNK_CTL2_MMIO            -> 0x00000002 readback=0x00000002
+12:17:12.390 GPU TLS -> 2: 0x0002
+12:17:12.393 ROOT TLS -> 2: 0x0042
+12:17:12.394 GPU LnkCtl: 0x0140 -> 0x0140
+12:17:12.396 ROOT LnkCtl: 0x0040 -> 0x0140
+12:17:12.590 Retrain attempt 1: speed=2 width=16
+12:17:12.593 SUCCESS: PCIe Gen2 x16 negotiated
+12:17:12.623 post saved: C:\30hxdrv\evidence\mmio\gen2-autostart-full-20261227-121708-post.json
+
+[2026-12-27 12:17:13] gen2_30hx.ps1 exit code = 0, tag = autostart-full-20261227-121708
+[2026-12-27 12:17:13] EFI-side FLR path: driver was ready early; skipping Wallpaper Engine restart
+ARMED BootNext=Boot0004 (reused); BootOrder=Boot0003/Boot0000/Boot0005/Boot0006/Boot0001
+
+[2026-12-27 12:17:14] BootNext re-arm exit code = 0
+[2026-12-27 12:17:14] RESULT: SUCCESS (FLR/recovery + PCIe Gen2 x16 reapplied)

@@ -29,7 +29,13 @@ the CMP 40HX/TU106 EFI to TU116:
   instead of rewriting the payload with the 40HX gate template;
 - `OPT_NVDEC_DISABLE`, `OPT_NVENC_DISABLE`, and `0x21274` are cleared in the
   full fuse-shadow stage, alongside the existing TPC0/Gen3/speed-select
-  changes.
+  changes;
+- a new `app/src/flr.rs` performs a best-effort post-fuse PCIe FLR after all
+  BAR0 work and before the Windows handoff. It walks the PCIe capability list,
+  checks `DevCap` bit28, clears BME, waits Transactions Pending, writes
+  `DevCtl` bit15, waits 100 ms, restores BAR/config, and verifies the readback.
+  On any FLR error the handoff still proceeds; the Windows startup task can
+  fall back to its runtime FLR.
 
 ## 2. Prepare the three binary inputs in `windows/tools/unlock40x/`
 
@@ -96,8 +102,8 @@ cargo build --locked --offline --release --target x86_64-unknown-uefi `
 ```
 
 Output: `target/x86_64-unknown-uefi/release/cmp40-unlock-full.efi`.
-Our test artifact was 506,880 B, SHA-256
-`333C246C43B3AA75878C90B3AB173A2C76C96A99E40E92ADC054D2D4831361D5`
+Our v9 test artifact was 514,560 B, SHA-256
+`F8C7CAD25082D95B62B83E7CC3866AF897922C7F38D11FBE67DCA4C092A380ED`
 (build may differ with other Rust toolchains).
 
 ## 4. Boot and recover
@@ -105,14 +111,20 @@ Our test artifact was 506,880 B, SHA-256
 See [../README.md](../README.md). Expected sequence on the test machine:
 
 1. one-shot BootNext → EFI → FWSEC → TU116 Booter → fuse stage:
-   `CMPUNLOCKER-FUSE: RESULT Ok(())` (see `evidence/pre-efi/L0000008.LOG`);
-2. Windows starts with Code 43 in Device Manager;
-3. `scripts\flr_30hx.ps1 -Apply -RestartPnp` → `Status OK`, `nvidia-smi` works;
-4. `scripts\gen2_30hx.ps1 -Apply` → Gen2 x16;
+   `CMPUNLOCKER-FUSE: RESULT Ok(())` (see `evidence/pre-efi/L0000013.LOG`);
+2. post-fuse FLR: `CMPUNLOCKER-FLR: RESULT Ok id=218910de cmd=0002 devctl=2900
+   mismatches=0`, then `HANDOFF_READY Full`;
+3. Windows starts with `Status=OK` and no Code 43; the startup task sees
+   `nvidia-smi already ready`, reapplies Gen2 and re-arms BootNext for the next
+   boot (`scripts/bootnext_arm.py`);
+4. fallback only: if the device is Code 43, `scripts\flr_30hx.ps1 -Apply
+   -RestartPnp` → `Status OK`; `scripts\gen2_30hx.ps1 -Apply` → Gen2 x16;
 5. `scripts\verify_video_unlock.ps1` → 9/9 pass.
 
-**Never leave the one-shot boot entry as your only path.** The helper keeps
-Windows Boot Manager in BootOrder; the test procedure only uses `BootNext`.
-`BootNext` is consumed by firmware; after a successful boot the EFI's Boot
-entry may be appended to BootOrder by the firmware — recreate/clean with the
-helper if needed. Keep the ESP original `bootmgfw`, BCD, and VBIOS backups.
+This MSI H81M-E33 V6.8 firmware rewrites BootOrder after a BootNext boot, so do
+**not** rely on a fixed BootOrder-first EFI slot. Install the SYSTEM startup
+task (`scripts\install_gen2_task.ps1`) and let `bootnext_arm.py` re-arm a
+one-shot `BootNext=Boot0004` after every successful boot. If the EFI hangs,
+BootNext was consumed; power-cycle and press F11 to choose **Windows Boot
+Manager** (or clear BootNext with `uefi_boot_helper.py --cancel-next`). Keep the
+ESP original `bootmgfw`, BCD and VBIOS backups.

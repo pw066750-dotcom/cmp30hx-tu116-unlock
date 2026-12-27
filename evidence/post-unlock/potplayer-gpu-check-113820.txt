@@ -1,0 +1,13 @@
+﻿time=2026-12-27 11:38:20
+PotPlayer: pid=7076 name=PotPlayerMini64 cpu=5.59375 title=微信视频2026-09-12_220150_040.mp4 - PotPlayer
+nvidia-smi t0: 703 MiB, 11 %, 0 %, 2 %
+nvidia-smi t1: 703 MiB, 11 %, 0 %, 2 %
+nvidia-smi t2: 703 MiB, 11 %, 0 %, 1 %
+nvidia-smi t3: 703 MiB, 11 %, 0 %, 2 %
+nvidia-smi t4: 703 MiB, 10 %, 0 %, 2 %
+gpu-engine peak: 31.1% 1736 DSH NEXT 0000e5a3 3d
+gpu-engine peak: 30.2% 1512 dwm 0000e5a3 3d
+gpu-engine peak: 10.2% 7076 PotPlayerMini64 002fa4ea 3d
+gpu-engine peak: 9.8% 7076 PotPlayerMini64 0000e5a3 3d
+gpu-engine peak: 2.3% 7076 PotPlayerMini64 002fa4ea videodecode
+gpu-engine peak: 0.1% 7312 Clash Party 0000e5a3 3d
