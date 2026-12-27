@@ -1,0 +1,23 @@
+﻿10:11:32.705 GPU 01:00.0 id=0x218910DE
+10:11:32.748 PCIe cap=0x78 DevCap=0x112C8DE1 FLRCap=1 DevCap2=0x00040813 DevCtl=0x2110 DevSta=0x0010 Cmd=0x0400
+10:11:32.769 PM cap=0x60 PMCSR=0x000B state=D3
+10:11:32.823 PMCSR after force-D0=0x0008 state=D0
+10:11:32.824 step 1: clear BME (PCI command bit 2)
+10:11:32.828 command now=0x0400
+10:11:32.832 step 2: wait Transactions Pending (DevSta bit5) clear
+10:11:32.836 TransactionsPendingClear=True
+10:11:32.838 step 3: write DevCtl.FLR bit15; then 100ms total silence from function
+10:11:32.949 FLR write issued and 100ms elapsed; waiting for config-readable identity
+10:11:32.954 identity after FLR=0x218910DE
+10:11:32.956 step 4: restore BARs and command (BME remains off, as in nv-uefi flr_phase)
+10:11:32.986 restored id=0x218910DE cmd=0x0400 devctl=0x2110
+10:11:32.993 step 5: FLR sequence complete
+10:11:33.011 PMCSR restored with D0: 0x0008
+10:11:35.022 step 6: pnputil /restart-device
+10:11:35.041 pnputil: Microsoft PnP Utility
+10:11:35.043 pnputil: 
+10:11:38.377 pnputil: Restarting device:         PCI\VEN_10DE&DEV_2189&SUBSYS_88051043&REV_A1\4&1610f4f8&0&0008
+10:11:38.387 pnputil: Device restarted successfully.
+10:11:38.393 pnputil: 
+10:11:44.929 post-restart Status=OK Problem=CM_PROB_NONE
+10:11:45.508 log: <repo>\evidence\flr\flr-20261227-101131.log

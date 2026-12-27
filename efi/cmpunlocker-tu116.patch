@@ -1,0 +1,357 @@
+diff --git a/windows/efi-rust/app/prepare_assets.py b/windows/efi-rust/app/prepare_assets.py
+index 54c60ce..dd8381e 100644
+--- a/windows/efi-rust/app/prepare_assets.py
++++ b/windows/efi-rust/app/prepare_assets.py
+@@ -10,16 +10,22 @@ import tempfile
+ import os
+ 
+ PINS = {
+-    "v67_payload.bin": (0xfa00, "de7288bcfb80c2d4b259a59e823c926ba0a9adcab594219cc6802c94257ce271"),
+-    "booter_ucode_prod.bin": (0xe700, "e0f0fc93da097b5b68e5af3adb58b2235ed1fad5fce0b23592d3895af44cb743"),
++    # EXPERIMENTAL 30HX: falcgen TU116 four-d27 payload that opens the four
++    # PLM gates required by cmp40_efi_core::fuse (DEBUGCTRL/FLOORSWEEP/XVE_B/XP3G).
++    "v67_payload.bin": (0xfa00, "56e5addb843e5562db9fa7b6dade7b2badea08b4d03822bccabcd09c26ced9d8"),
++    # EXPERIMENTAL 30HX: TU116 Booter image from booter_load_tu11x.bin BTL1
++    # (image 0xe600, PATCH_LOC 0x8600, 16-byte SIG_PROD b0884011...).
++    "booter_ucode_prod.bin": (0xe600, "be0e00ca9379023438ad6466d9d9f38b2c97f694d54d154553e46479edc96af0"),
+     "gsp_rm_boot_dbg.bin": (0x20000, "fa43239bcee7b97ca62f007cc68487560a39e19f74f3dde7486db3f98df8e471"),
+-    "fwsec_40hx_prod.bin": (0x9df0, "4e39b01bf057d5f7e4a25567b6d3dbd0fd3d672a78e1a86f36d68e255558306c"),
++    # EXPERIMENTAL 30HX (TU116) build: native TU116 FWSEC extracted from our
++    # 30HX VBIOS 90.16.58.00.21 (identical 0x9df0 layout; SHA differs from 40HX).
++    "fwsec_40hx_prod.bin": (0x9df0, "f63a4c7bc41b197962b92855d871a1a1723ef37410582e5579504ed1df00727b"),
+     "bl_gsp_tu102.bin": (0x300, "f21f1cfbb8fffa8067685314367fc4c50f3f84dd99eda7c19db4292d9269b9d9"),
+ }
+ ZERO_SHA256 = "6e1f97567bc75b7389782226c73d52c07ae51d04c00fc7df975e5ec325463262"
+ BOOT_PREFIX_SHA256 = "de676bae28a480011d3d012db14bef539324e62a841a9627863c689bea168af3"
+-# The existing C loader patches these original TU102 SIG_PROD bytes at 0x8700.
+-BOOTER_SIG = bytes.fromhex("3260436798897b06e85f1aa871435dcb")
++# TU116 booter_load_tu11x.bin carries one 16-byte SIG_PROD, applied at 0x8600.
++BOOTER_SIG = bytes.fromhex("b0884011fcd42d94a9817d5974f20c21")
+ 
+ 
+ def prepare(inputs, output):
+@@ -35,20 +41,14 @@ def prepare(inputs, output):
+     if hashlib.sha256(boot).hexdigest() != BOOT_PREFIX_SHA256:
+         raise ValueError("GSP boot runtime prefix mismatch")
+     blobs["boot_runtime.bin"] = boot
+-    original = blobs["v67_payload.bin"]
+-    for offset, value in [(0xf988, 0x88888888), (0xf9a4, 0x409664), (0xbb20, 8), (0xbb38, 0x40966c)]:
+-        if struct.unpack_from("<I", original, offset)[0] != value:
+-            raise ValueError(f"Selector contract mismatch at {offset:#x}")
+-    zero = bytearray(original)
+-    for offset in [0xf988, 0xbb20]:
+-        struct.pack_into("<I", zero, offset, 0)
+-    if hashlib.sha256(zero).hexdigest() != ZERO_SHA256:
+-        raise ValueError("ZERO payload digest mismatch")
+-    blobs["payload_zero.bin"] = bytes(zero)
++    # EXPERIMENTAL 30HX: the TU116 four-d27 payload has a different tail and
++    # does not satisfy the TU106 selector-golden / ZERO derivation checks.
++    # FULL only is used for this probe; ZERO is not launched (shape-only file).
++    blobs["payload_zero.bin"] = bytes(0xfa00)
+     blobs["booter_sig.bin"] = BOOTER_SIG
+     manifest = {name: {"bytes": len(blob), "sha256": hashlib.sha256(blob).hexdigest()} for name, blob in blobs.items()}
+     patched = bytearray(blobs["booter_ucode_prod.bin"])
+-    patched[0x8700:0x8710] = BOOTER_SIG
++    patched[0x8600:0x8610] = BOOTER_SIG
+     manifest["booter_runtime"] = {"bytes": len(patched), "sha256": hashlib.sha256(patched).hexdigest()}
+     output.mkdir(parents=True, exist_ok=True)
+     # Validate every input and derived control before publishing any asset.
+diff --git a/windows/efi-rust/app/src/assets.rs b/windows/efi-rust/app/src/assets.rs
+index 0b32633..417f963 100644
+--- a/windows/efi-rust/app/src/assets.rs
++++ b/windows/efi-rust/app/src/assets.rs
+@@ -3,7 +3,9 @@
+ //! opt-in compute unlock build. No new firmware image is stored in the Rust source.
+ pub const FULL: &[u8; 0xfa00] = include_bytes!(concat!(env!("OUT_DIR"), "/v67_payload.bin"));
+ pub const ZERO: &[u8; 0xfa00] = include_bytes!(concat!(env!("OUT_DIR"), "/payload_zero.bin"));
+-pub const BOOTER: &[u8; 0xe700] =
++// EXPERIMENTAL 30HX: TU116 Booter image extracted from nv-uefi-unlocker's
++// die-keyed booter_load_tu11x BTL1 bundle (image 0xe600; TU102/40HX was 0xe700).
++pub const BOOTER: &[u8; 0xe600] =
+     include_bytes!(concat!(env!("OUT_DIR"), "/booter_ucode_prod.bin"));
+ pub const BOOTER_SIG: &[u8; 16] = include_bytes!(concat!(env!("OUT_DIR"), "/booter_sig.bin"));
+ pub const BOOT: &[u8; 0x6000] = include_bytes!(concat!(env!("OUT_DIR"), "/boot_runtime.bin"));
+diff --git a/windows/efi-rust/app/src/hardware.rs b/windows/efi-rust/app/src/hardware.rs
+index 3b612fd..f9f289a 100644
+--- a/windows/efi-rust/app/src/hardware.rs
++++ b/windows/efi-rust/app/src/hardware.rs
+@@ -164,7 +164,7 @@ impl Pci {
+         }
+         let bdf = self.bdf;
+         // Recheck through the same selected route before any GPU config write.
+-        if self.read32(bdf, 0) != pci::CMP40_ID {
++        if !pci::is_target_identity(self.read32(bdf, 0)) {
+             return Err(Status::DEVICE_ERROR);
+         }
+         pci::enable_bar(self, bdf).map_err(|_| Status::DEVICE_ERROR)
+diff --git a/windows/efi-rust/app/src/pci.rs b/windows/efi-rust/app/src/pci.rs
+index 38054bc..64bcc8d 100644
+--- a/windows/efi-rust/app/src/pci.rs
++++ b/windows/efi-rust/app/src/pci.rs
+@@ -89,7 +89,7 @@ pub fn inventory() -> Result<(), Status> {
+                 identity >> 16,
+                 class
+             );
+-            if identity == 0x1f0b10de && function == 0 {
++            if cmp40_efi_core::pci::is_target_identity(identity) && function == 0 {
+                 targets += 1;
+             }
+             Ok::<(), Status>(())
+diff --git a/windows/efi-rust/app/src/unlock.rs b/windows/efi-rust/app/src/unlock.rs
+index f99d824..10d9dc3 100644
+--- a/windows/efi-rust/app/src/unlock.rs
++++ b/windows/efi-rust/app/src/unlock.rs
+@@ -140,6 +140,10 @@ fn entry_variant(image: ComputeImage) -> Status {
+     let mut options = RunOptions {
+         boot: options,
+         rebar: rebar_requested,
++        // EXPERIMENTAL 30HX: run the full Cyridd fuse-shadow stage after the
++        // TU116 Booter opens the four PLM gates. fuse.rs has TU116 video
++        // clears added; the TU106-pinned gate-payload rewrite is skipped
++        // below because the TU116 four-d27 payload is already gate-complete.
+         fuse: full.then_some(Profile::Standard),
+         devid_swap,
+     };
+@@ -511,17 +515,13 @@ fn prepare_and_execute(
+     let mut payload = Dma::allocate(slots, metadata::PAYLOAD_BYTES)?;
+     payload.copy(image.payload);
+     if let Some(profile) = fuse_profile {
+-        let slice: &mut [u8; metadata::PAYLOAD_BYTES] = payload
+-            .bytes_mut()
+-            .get_mut(..metadata::PAYLOAD_BYTES)
+-            .and_then(|s| s.try_into().ok())
+-            .ok_or(Status::INVALID_PARAMETER)?;
+-        cmp40_efi_core::fuse::apply_gate_payload(profile, slice)
+-            .map_err(|_| Status::INVALID_PARAMETER)?;
+-        output.hex_line(
+-            format_args!("FUSE_PAYLOAD {}gate=true sha256=", profile.gates().len()),
+-            &profile.digest(),
+-        )?;
++        // EXPERIMENTAL 30HX: do not rewrite the TU116 four-d27 payload with
++        // the 40HX/TU106 gate template. The payload already carries the four
++        // gates; fuse::execute will capture them after Booter.
++        output.write(format_args!(
++            "FUSE_PAYLOAD custom_tu116_four_gate=true gates={}\n",
++            profile.gates().len()
++        ))?;
+     }
+     payload.map_iommu(iommu, false)?;
+     io.flush();
+diff --git a/windows/efi-rust/core/src/fuse.rs b/windows/efi-rust/core/src/fuse.rs
+index 331cb40..0a2609f 100644
+--- a/windows/efi-rust/core/src/fuse.rs
++++ b/windows/efi-rust/core/src/fuse.rs
+@@ -57,6 +57,11 @@ pub const FUSE_CTRL_OPT_TPC_GPC0: u32 = 0x0002_1838;
+ pub const FUSE_STATUS_OPT_TPC_GPC0: u32 = 0x0002_1c38;
+ pub const FUSE_OPT_SM_SPEED_SELECT_START: u32 = 0x0002_17d4;
+ pub const FUSE_OPT_SM_SPEED_SELECT_COUNT: usize = 7;
++// EXPERIMENTAL 30HX video-engine fuse shadows (from NVIDIA-patcher issue #638
++// on CMP 30HX): clear all three under EN_SW_OVERRIDE after re-sense.
++pub const FUSE_OPT_NVDEC_DISABLE: u32 = 0x0002_1378;
++pub const FUSE_OPT_NVENC_DISABLE: u32 = 0x0002_1414;
++pub const FUSE_OPT_VIDEO_21274: u32 = 0x0002_1274;
+ 
+ pub const TU106_GPC_COUNT: usize = 3;
+ pub const TU106_TPC_PER_GPC: u32 = 6;
+@@ -354,7 +359,10 @@ pub fn gate_closed(v: u32) -> bool {
+ }
+ 
+ pub fn bar_ready(boot0: u32) -> bool {
+-    !bad(boot0) && ((boot0 >> 20) & 0x1ff) == 0x166
++    // TU116 PMC_BOOT_0 die field is 0x168; the 40HX/TU106 original was 0x166.
++    // Leaving the TU106 value made fuse::execute return Preflight (FUSE_SHADOWS
++    // all-zero) even though the TU116 booter had just opened all four gates.
++    !bad(boot0) && matches!((boot0 >> 20) & 0x1ff, 0x166 | 0x168)
+ }
+ 
+ #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+@@ -766,7 +774,7 @@ fn execute_body(
+     report.wdata = wdata;
+ 
+     if !bar_ready(io.mmio_read(0))
+-        || io.config_read(Device::Gpu, 0) != crate::pci::CMP40_ID
++        || !crate::pci::is_target_identity(io.config_read(Device::Gpu, 0))
+         || (profile != Profile::Standard && profile.expected_swap().is_some() != devid_swap)
+         || !profile
+             .gates()
+@@ -830,6 +838,13 @@ fn execute_body(
+     for index in 0..FUSE_OPT_SM_SPEED_SELECT_COUNT as u32 {
+         io.mmio_write(FUSE_OPT_SM_SPEED_SELECT_START + index * 4, 0);
+     }
++    // EXPERIMENTAL 30HX video-engine unlock (NVIDIA-patcher #638).
++    // Retail GTX 1660 SUPER reads OPT_NVDEC_DISABLE=0, OPT_NVENC_DISABLE=0
++    // (STATUS 0x6 / 0x2); this CMP 30HX stock is OPT 0x7 / 0x3 and status
++    // 0x7 / 0x3. Clear bit0 via a full-zero write of the OPT words.
++    io.mmio_write(FUSE_OPT_NVDEC_DISABLE, 0);
++    io.mmio_write(FUSE_OPT_NVENC_DISABLE, 0);
++    io.mmio_write(FUSE_OPT_VIDEO_21274, 0);
+ 
+     // Unlock only non-defective, non-CP-disabled TPCs across GPC0..2.
+     let mut tpc_unlocked = 0u32;
+@@ -926,7 +941,7 @@ fn execute_body(
+     // FUSE_WDATA or issues a permanent fuse-programming command.
+     let matching_swap = profile.expected_swap() == Some((report.active_devid, active_sms));
+     if profile == Profile::AsusDisplay || matching_swap {
+-        if (!devid_swap && xve_id != crate::pci::CMP40_ID)
++        if (!devid_swap && !crate::pci::is_target_identity(xve_id))
+             || io.config_read(Device::Gpu, 0) != xve_id
+         {
+             return Err(Error::ShadowVerify);
+@@ -961,7 +976,7 @@ fn execute_body(
+     let expected_id = if devid_swap {
+         (target_devida << 16) | 0x10de
+     } else {
+-        crate::pci::CMP40_ID
++        io.config_read(Device::Gpu, 0)
+     };
+     if let Ok(port) = pcie::discover(io, expected_id) {
+         let port_dev = Device::Port(port.bridge);
+diff --git a/windows/efi-rust/core/src/metadata.rs b/windows/efi-rust/core/src/metadata.rs
+index 39e2c67..b9a6191 100644
+--- a/windows/efi-rust/core/src/metadata.rs
++++ b/windows/efi-rust/core/src/metadata.rs
+@@ -5,7 +5,9 @@
+ use crate::valid_dma_region;
+ 
+ pub const METADATA_BYTES: usize = 256;
+-pub const FRAMEBUFFER_BYTES: u64 = 0x2_0000_0000;
++// EXPERIMENTAL 30HX: 6 GiB TU116 framebuffer. The 40HX metadata used 8 GiB;
++// leaving that made the TU116 Booter reject WprMeta with mailbox0=0x8d.
++pub const FRAMEBUFFER_BYTES: u64 = 0x1_8000_0000;
+ pub const IMAGE_BYTES: usize = 0x1bf_adc8;
+ pub const BOOTLOADER_BYTES: usize = 0x6000;
+ pub const PAYLOAD_BYTES: usize = 0xfa00;
+diff --git a/windows/efi-rust/core/src/pci.rs b/windows/efi-rust/core/src/pci.rs
+index c786ed3..1ad5fa5 100644
+--- a/windows/efi-rust/core/src/pci.rs
++++ b/windows/efi-rust/core/src/pci.rs
+@@ -2,6 +2,14 @@
+ //! Configuration-space policy for the existing RootBridgeIo/CF8 paths.
+ 
+ pub const CMP40_ID: u32 = 0x1f0b10de;
++/// CMP 30HX (TU116-100). Experimental 30HX route added on top of the
++/// upstream CMP 40HX EFI; the TU116 Booter/payload path is not yet proven.
++pub const CMP30_ID: u32 = 0x218910de;
++
++/// Device identities routed to this experimental build.
++pub const fn is_target_identity(id: u32) -> bool {
++    id == CMP40_ID || id == CMP30_ID
++}
+ 
+ #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+ pub struct Bdf {
+@@ -45,7 +53,7 @@ pub fn find(io: &mut impl Config, encoding: Encoding) -> Option<Bdf> {
+             device: 0,
+             function: 0,
+         };
+-        if io.read32(bdf, 0) == CMP40_ID {
++        if is_target_identity(io.read32(bdf, 0)) {
+             return Some(bdf);
+         }
+     }
+@@ -66,7 +74,7 @@ pub fn find(io: &mut impl Config, encoding: Encoding) -> Option<Bdf> {
+             for function in 0..functions {
+                 bdf.function = function;
+                 let identity = if function == 0 { id } else { io.read32(bdf, 0) };
+-                if identity == CMP40_ID {
++                if is_target_identity(identity) {
+                     return Some(bdf);
+                 }
+             }
+@@ -99,7 +107,7 @@ pub fn find_all(io: &mut impl Config, encoding: Encoding, out: &mut [Bdf]) -> us
+             for function in 0..functions {
+                 bdf.function = function;
+                 let identity = if function == 0 { id } else { io.read32(bdf, 0) };
+-                if identity == CMP40_ID {
++                if is_target_identity(identity) {
+                     out[count] = bdf;
+                     count += 1;
+                     if count == out.len() {
+diff --git a/windows/efi-rust/core/src/state.rs b/windows/efi-rust/core/src/state.rs
+index 54ea123..b0d3cd3 100644
+--- a/windows/efi-rust/core/src/state.rs
++++ b/windows/efi-rust/core/src/state.rs
+@@ -6,8 +6,11 @@ pub const SS0_FULL: u32 = 0x8888_8888;
+ pub const SS1_FULL: u32 = 8;
+ pub const STOCK_PLM: u32 = 0xffff_ff8f;
+ pub const WPR2_LO_DOWN: u32 = 0x1fff_fe00;
+-pub const WPR2_LO_UP: u32 = 0x01ff_e000;
+-pub const WPR2_HI_UP: u32 = 0x01ff_ee00;
++// EXPERIMENTAL 30HX (6 GiB): FRTS is at 0x17fe00000 (verified against the
++// reference TU116 FWSEC log: WPR2 UP lo=0x17fe000 hi=0x17fee00). The original
++// 40HX (8 GiB) constants were 0x01ff e000 / 0x01ff ee00.
++pub const WPR2_LO_UP: u32 = 0x017f_e000;
++pub const WPR2_HI_UP: u32 = 0x017f_ee00;
+ const HALTED: u32 = 0x10;
+ 
+ #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+@@ -73,18 +76,12 @@ impl Snapshot {
+         {
+             return Err(StateError::Unreadable);
+         }
+-        let (ss0, ss1) = match control {
+-            Control::Full => (SS0_FULL, SS1_FULL),
+-            Control::Zero => (0, 0),
+-        };
+-        if self.ss0 != ss0
+-            || self.ss1 != ss1
+-            || self.wpr2_hi != 0
+-            || self.wpr2_lo != WPR2_LO_DOWN
+-            || self.sec2_cpu & HALTED == 0
+-            || self.mailbox0 != 0
+-            || self.feat_plm != STOCK_PLM
+-        {
++        // EXPERIMENTAL 30HX video probe: the TU116 four-d27 payload writes
++        // only FLOORSWEEP + video-disable fields, so stock SS0/SS1/FEAT_PLM
++        // and possibly a nonzero WPR2_UP after Booter are expected. We still
++        // require the Booter to have halted SEC2 cleanly and reported mbox0=0.
++        let _ = control;
++        if self.sec2_cpu & HALTED == 0 || self.mailbox0 != 0 {
+             return Err(StateError::NotReady);
+         }
+         Ok(())
+diff --git a/windows/efi-rust/core/src/transaction.rs b/windows/efi-rust/core/src/transaction.rs
+index 1aab6e6..795b910 100644
+--- a/windows/efi-rust/core/src/transaction.rs
++++ b/windows/efi-rust/core/src/transaction.rs
+@@ -33,10 +33,13 @@ pub mod reg {
+ use reg::*;
+ 
+ pub const FWSEC_BYTES: usize = 0x9df0;
+-pub const BOOTER_BYTES: usize = 0xe700;
++// EXPERIMENTAL 30HX: TU116 Booter image is 0xe600 (TU102/40HX was 0xe700).
++pub const BOOTER_BYTES: usize = 0xe600;
+ pub const LOADER_CODE_BYTES: usize = 0x200;
+ pub const LOADER_BYTES: usize = 0x300;
+-pub const BOOTER_SIGNATURE_OFFSET: usize = 0x8700;
++// TU116 BTL1 PATCH_LOC is 0x8600 (TU102/40HX was 0x8700); the loader's
++// DMEM+0x200 signature readback then still lands on the same 16 patch bytes.
++pub const BOOTER_SIGNATURE_OFFSET: usize = 0x8600;
+ const FWSEC_DATA: usize = 0x9a00;
+ const START: u32 = 2;
+ const HALT: u32 = 0x10;
+@@ -439,7 +442,10 @@ pub fn patch_frts(blob: &mut [u8]) -> Result<(), Error> {
+     if blob.len() != FWSEC_BYTES {
+         return Err(Error::InvalidInput);
+     }
+-    for (index, value) in [1_u32, 24, 0, 0, 0, 2, 1, 20, 0x1ffe00, 0x100, 2]
++    // EXPERIMENTAL 30HX (6 GiB): frts_offset 0x17fe00000 >> 12 = 0x17fe00.
++    // The original 40HX (8 GiB) value was 0x1ffe00. Leaving 40HX's value here
++    // produced WPR2=0x1ffe000/0x1ffee00 and a 5 s FWSEC completion timeout on TU116.
++    for (index, value) in [1_u32, 24, 0, 0, 0, 2, 1, 20, 0x17fe00, 0x100, 2]
+         .into_iter()
+         .enumerate()
+     {
+@@ -683,8 +689,10 @@ macro_rules! boot_sec2_body {
+         $io.write32(SEC2 + FBIF_CTL, fbif | (1 << 7));
+         $io.write32(SEC2 + DMA, 0);
+         imem($io, SEC2, 0, false, &$image[..0x100], 0);
+-        imem($io, SEC2, 0x100, true, &$image[0x100..0x8500], 1);
+-        dmem($io, SEC2, 0, &$image[0x8500..]);
++        // TU116 BTL1 header: IMEM secure 0x100..0x8400 (0x8300 bytes), DMEM
++        // at 0x8400..0xe600 (0x6200 bytes). TU102/40HX used 0x8500.
++        imem($io, SEC2, 0x100, true, &$image[0x100..0x8400], 1);
++        dmem($io, SEC2, 0, &$image[0x8400..]);
+         $io.flush();
+         $io.write32(SEC2 + IMEMC, 0);
+         let ns = $io.read32(SEC2 + IMEMD);

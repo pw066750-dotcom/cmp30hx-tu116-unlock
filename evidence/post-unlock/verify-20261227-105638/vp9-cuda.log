@@ -1,0 +1,67 @@
+﻿ffmpeg.exe : [vist#0:0/vp9 @ 000001d8a05169c0] Selecting decoder 'vp9' because of requested hwaccel method cuda
+所在位置 <repo>\scripts\verify_video_unlock.ps1:41 字符: 5
++     & $ff -hide_banner -loglevel verbose -hwaccel cuda -hwaccel_devic ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([vist#0:0/vp9 @...cel method cuda:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Input #0, matroska,webm, from '<repo>\evidence\decode-test\vp9.webm':
+  Metadata:
+    ENCODER         : Lavf63.1.100
+  Duration: 00:00:02.00, start: 0.000000, bitrate: 1018 kb/s
+  Stream #0:0: Video: vp9 (Profile 0), 1 reference frame, yuv420p(tv, progressive), 640x360, SAR 1:1 DAR 16:9, 30 fps, 
+30 tbr, 1k tbn
+    Metadata:
+      ENCODER         : Lavc63.1.100 libvpx-vp9
+      DURATION        : 00:00:02.000000000
+[out#0/null @ 000001d8a049d100] No explicit maps, mapping streams automatically...
+[vost#0:0/wrapped_avframe @ 000001d8a051d3c0] Created video stream from input stream 0:0
+Stream mapping:
+  Stream #0:0 -> #0:0 (vp9 (native) -> wrapped_avframe (native))
+[vost#0:0/wrapped_avframe @ 000001d8a051d3c0] Starting thread...
+[vf#0:0 @ 000001d8a1ee23c0] Starting thread...
+[vist#0:0/vp9 @ 000001d8a05169c0] [dec:vp9 @ 000001d8a0517780] Starting thread...
+[in#0/matroska,webm @ 000001d8a047f800] Starting thread...
+Press [q] to stop, [?] for help
+[vp9 @ 000001d8b3dba900] NVDEC capabilities:
+[vp9 @ 000001d8b3dba900] format supported: yes, max_mb_count: 262144
+[vp9 @ 000001d8b3dba900] min_width: 128, max_width: 8192
+[vp9 @ 000001d8b3dba900] min_height: 128, max_height: 8192
+[graph -1 input from stream 0:0 @ 000001d8ab5458c0] w:640 h:360 pixfmt:nv12 tb:1/1000 fr:30/1 sar:1/1 csp:unknown range
+:tv alpha:unspecified
+[graph -1 input from stream 0:0 @ 000001d8ab5458c0] video frame properties congruent with link at pts_time: 0
+Output #0, null, to 'pipe:':
+  Metadata:
+    encoder         : Lavf63.1.100
+  Stream #0:0: Video: wrapped_avframe, 1 reference frame, nv12(tv, progressive), 640x360 [SAR 1:1 DAR 16:9], q=2-31, 20
+0 kb/s, 30 fps, 30 tbn
+    Metadata:
+      encoder         : Lavc63.1.100 wrapped_avframe
+      DURATION        : 00:00:02.000000000
+[out#0/null @ 000001d8a049d100] Starting thread...
+[in#0/matroska,webm @ 000001d8a047f800] EOF while reading input
+[in#0/matroska,webm @ 000001d8a047f800] Terminating thread with return code 0 (success)
+[vist#0:0/vp9 @ 000001d8a05169c0] [dec:vp9 @ 000001d8a0517780] Decoder thread received EOF packet
+[vist#0:0/vp9 @ 000001d8a05169c0] [dec:vp9 @ 000001d8a0517780] Decoder returned EOF, finishing
+[vf#0:0 @ 000001d8a1ee23c0] Filtergraph returned EOF, finishing
+[vf#0:0 @ 000001d8a1ee23c0] All consumers returned EOF
+[vost#0:0/wrapped_avframe @ 000001d8a051d3c0] [enc:wrapped_avframe @ 000001d8a04d4ec0] Encoder thread received EOF
+[vost#0:0/wrapped_avframe @ 000001d8a051d3c0] Terminating thread with return code 0 (success)
+[out#0/null @ 000001d8a049d100] All streams finished
+[out#0/null @ 000001d8a049d100] Terminating thread with return code 0 (success)
+[vf#0:0 @ 000001d8a1ee23c0] Terminating thread with return code 0 (success)
+[vist#0:0/vp9 @ 000001d8a05169c0] [dec:vp9 @ 000001d8a0517780] Terminating thread with return code 0 (success)
+[out#0/null @ 000001d8a049d100] Output file #0 (pipe:):
+[out#0/null @ 000001d8a049d100]   Output stream #0:0 (video): 60 frames encoded; 60 packets muxed (25440 bytes); 
+[out#0/null @ 000001d8a049d100]   Total: 60 packets (25440 bytes) muxed
+[out#0/null @ 000001d8a049d100] video:25KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing over
+head: unknown
+frame=   60 fps=0.0 q=-0.0 Lsize=N/A time=00:00:02.00 bitrate=N/A speed=17.3x elapsed=0:00:00.11    
+[in#0/matroska,webm @ 000001d8a047f800] Input file #0 (<repo>\evidence\decode-test\vp9.webm):
+[in#0/matroska,webm @ 000001d8a047f800]   Input stream #0:0 (video): 60 packets read (253591 bytes); 60 frames decoded;
+ 0 decode errors; 
+[in#0/matroska,webm @ 000001d8a047f800]   Total: 60 packets (253591 bytes) demuxed
+[AVIOContext @ 000001d8a051d700] Statistics: 254530 bytes read, 0 seeks
+
+Exiting with exit code 0
+

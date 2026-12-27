@@ -1,0 +1,100 @@
+﻿ffmpeg.exe : [h264 @ 0000026a9991c680] Reinit context to 640x368, pix_fmt: yuv420p
+所在位置 <repo>\scripts\verify_video_unlock.ps1:31 字符: 5
++     & $ff -hide_banner -loglevel verbose -hwaccel d3d11va -hwaccel_de ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([h264 @ 0000026...ix_fmt: yuv420p:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[vist#0:0/h264 @ 0000026a99922500] Selecting decoder 'h264' because of requested hwaccel method d3d11va
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '<repo>\evidence\decode-test\h264.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf63.1.100
+  Duration: 00:00:02.00, start: 0.000000, bitrate: 1901 kb/s
+  Stream #0:0[0x1](und): Video: h264 (Constrained Baseline), 1 reference frame (avc1 / 0x31637661), yuv420p(progressive
+, left), 640x360 [SAR 1:1 DAR 16:9], 1897 kb/s, 30 fps, 30 tbr, 15360 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      encoder         : Lavc63.1.100 libx264
+[out#0/null @ 0000026a9989da80] No explicit maps, mapping streams automatically...
+[vost#0:0/wrapped_avframe @ 0000026a99920400] Created video stream from input stream 0:0
+[D3D11VA @ 0000026a998a2400] Selecting d3d11va adapter 1
+[D3D11VA @ 0000026a998a2400] Using device 10de:2189 (NVIDIA CMP 30HX (RainCandy Technology)).
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> wrapped_avframe (native))
+[vost#0:0/wrapped_avframe @ 0000026a99920400] Starting thread...
+[vf#0:0 @ 0000026a99920a00] Starting thread...
+[vist#0:0/h264 @ 0000026a99922500] [dec:h264 @ 0000026a99921400] Starting thread...
+[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0000026a9987f940] Starting thread...
+Press [q] to stop, [?] for help
+[h264 @ 0000026a9be77bc0] Decoder GUIDs reported as supported:
+[h264 @ 0000026a9be77bc0] {86695f12-340e-4f04-9fd3-9253dd327460} 103 106
+[h264 @ 0000026a9be77bc0] {ee27417f-5e28-4e65-beea-1d26b508adc9} 103 106
+[h264 @ 0000026a9be77bc0] {6f3ec719-3735-42cc-8063-65cc3cb36616} 103 106
+[h264 @ 0000026a9be77bc0] {1b81bea4-a0c7-11d3-b984-00c04f2e73c5} 103 106
+[h264 @ 0000026a9be77bc0] {1b81bea3-a0c7-11d3-b984-00c04f2e73c5} 103 106
+[h264 @ 0000026a9be77bc0] {32fcfe3f-de46-4a49-861b-ac71110649d5} 103 106
+[h264 @ 0000026a9be77bc0] {d79be8da-0cf1-4c81-b82a-69a4e236f43d} 103 106
+[h264 @ 0000026a9be77bc0] {f9aaccbb-c2b6-4cfc-8779-5707b1760552} 103 106
+[h264 @ 0000026a9be77bc0] {1b81be68-a0c7-11d3-b984-00c04f2e73c5} 103 106
+[h264 @ 0000026a9be77bc0] {5b11d51b-2f4c-4452-bcc3-09f2a1160cc0} 103 106
+[h264 @ 0000026a9be77bc0] {107af0e0-ef1a-4d19-aba8-67a163073d13} 104 106
+[h264 @ 0000026a9be77bc0] {1a72925f-0c2c-4f15-96fb-b17d1473603f} 104 106
+[h264 @ 0000026a9be77bc0] {15df9b21-06c4-47f1-841e-a67c97d7f312} 103 106
+[h264 @ 0000026a9be77bc0] {4008018f-f537-4b36-98cf-61af8a2c1a33} 100 106
+[h264 @ 0000026a9be77bc0] {0dabeffa-4458-4602-bc03-0795659d617c} 101 106
+[h264 @ 0000026a9be77bc0] {9798634d-fe9d-48e5-b4da-dbec45b3df01} 102 106
+[h264 @ 0000026a9be77bc0] {efd64d74-c9e8-41d7-a5e9-e9b0e39fa319} 103 106
+[h264 @ 0000026a9be77bc0] {ed418a9f-010d-4eda-9ae3-9a65358d8d2e} 103 106
+[h264 @ 0000026a9be77bc0] {9947ec6f-689b-11dc-a320-0019dbbc4184} 103 106
+[h264 @ 0000026a9be77bc0] {33fcfe41-de46-4a49-861b-ac71110649d5} 103 106 107
+[h264 @ 0000026a9be77bc0] {463707f8-a1d0-4585-876d-83aa6d60b89e} 103 106
+[h264 @ 0000026a9be77bc0] {a4c749ef-6ecf-48aa-8448-50a7a1165ff7} 104 106
+[h264 @ 0000026a9be77bc0] {dda19dc7-93b5-49f5-a9b3-2bda28a2ce6e} 104 106
+[h264 @ 0000026a9be77bc0] {6affd11e-1d96-42b1-a215-93a31f09a53d} 103 106
+[h264 @ 0000026a9be77bc0] {914c84a3-4078-4fa9-984c-e2f262cb5c9c} 103 106
+[h264 @ 0000026a9be77bc0] {8a1a1031-29bc-46d0-a007-e9b092ca6767} 103 106
+[h264 @ 0000026a9be77bc0] Reinit context to 640x368, pix_fmt: d3d11
+[graph -1 input from stream 0:0 @ 0000026a99952f40] w:640 h:360 pixfmt:nv12 tb:1/15360 fr:30/1 sar:1/1 csp:unknown rang
+e:unknown alpha:unspecified
+[graph -1 input from stream 0:0 @ 0000026a99952f40] video frame properties congruent with link at pts_time: 0
+Output #0, null, to 'pipe:':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf63.1.100
+  Stream #0:0(und): Video: wrapped_avframe, 1 reference frame, nv12(progressive, left), 640x360 [SAR 1:1 DAR 16:9], q=2
+-31, 200 kb/s, 30 fps, 30 tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.100 wrapped_avframe
+      handler_name    : VideoHandler
+[out#0/null @ 0000026a9989da80] Starting thread...
+[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0000026a9987f940] EOF while reading input
+[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0000026a9987f940] Terminating thread with return code 0 (success)
+[vist#0:0/h264 @ 0000026a99922500] [dec:h264 @ 0000026a99921400] Decoder thread received EOF packet
+[vist#0:0/h264 @ 0000026a99922500] [dec:h264 @ 0000026a99921400] Decoder returned EOF, finishing
+[vf#0:0 @ 0000026a99920a00] Filtergraph returned EOF, finishing
+[vf#0:0 @ 0000026a99920a00] All consumers returned EOF
+[vost#0:0/wrapped_avframe @ 0000026a99920400] [enc:wrapped_avframe @ 0000026a998d4800] Encoder thread received EOF
+[vost#0:0/wrapped_avframe @ 0000026a99920400] Terminating thread with return code 0 (success)
+[out#0/null @ 0000026a9989da80] All streams finished
+[out#0/null @ 0000026a9989da80] Terminating thread with return code 0 (success)
+[vf#0:0 @ 0000026a99920a00] Terminating thread with return code 0 (success)
+[vist#0:0/h264 @ 0000026a99922500] [dec:h264 @ 0000026a99921400] Terminating thread with return code 0 (success)
+[out#0/null @ 0000026a9989da80] Output file #0 (pipe:):
+[out#0/null @ 0000026a9989da80]   Output stream #0:0 (video): 60 frames encoded; 60 packets muxed (25440 bytes); 
+[out#0/null @ 0000026a9989da80]   Total: 60 packets (25440 bytes) muxed
+[out#0/null @ 0000026a9989da80] video:25KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing over
+head: unknown
+frame=   60 fps=0.0 q=-0.0 Lsize=N/A time=00:00:02.00 bitrate=N/A speed=13.7x elapsed=0:00:00.14    
+[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0000026a9987f940] Input file #0 (<repo>\evidence\decode-test\h264.mp4):
+[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0000026a9987f940]   Input stream #0:0 (video): 60 packets read (474310 bytes); 60 frame
+s decoded; 0 decode errors; 
+[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0000026a9987f940]   Total: 60 packets (474310 bytes) demuxed
+[AVIOContext @ 0000026a999240c0] Statistics: 509166 bytes read, 2 seeks
+
+Exiting with exit code 0
+

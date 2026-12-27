@@ -1,0 +1,32 @@
+﻿30HX (TU116) volatile fuse-shadow unlock — succeeded on 2026-12-27 10:36-10:43
+============================================================================
+Method: custom UEFI EFI (Cyridd/cmpunlocker TU116 port, work/cmpunlocker-30hx)
+  v8 SHA256 333C246C43B3AA75878C90B3AB173A2C76C96A99E40E92ADC054D2D4831361D5:
+  - TU116 FWSEC extracted from own VBIOS; TU116 Booter image (0xe600 / boundary 0x8400 / sig@0x8600);
+    6 GiB WprMetadata; 4-gate TU116 falcgen payload; full fuse stage:
+    re-sense rows, EN_SW_OVERRIDE=1, shadow restore, clear video disables + TPC0 + Gen3 policies.
+  - EFI completed with CMPUNLOCKER-FUSE: RESULT Ok(()) sms=24 LCAP=00453d03 (L0000008.LOG).
+  - Windows booted with Code 43; runtime PCIe FLR + pnputil restart-device (scripts/flr_30hx.ps1)
+    recovered the driver (Status OK, nvidia-smi works).
+
+Post-FLR MMIO readback (evidence/mmio/post-v8-afterflr-fuses.json):
+  OPT_NVDEC_DISABLE=0    STATUS_OPT_NVDEC=0x6   (was 7 / 7)
+  OPT_NVENC_DISABLE=0    STATUS_OPT_NVENC=0x2   (was 3 / 3)
+  OPT_VIDEO_021274=0
+  OPT_TPC_GPC0_DISABLE=0 STATUS_OPT_TPC_GPC0=0x30 (was 0x31)
+  OPT_SM_TTU_EN=1; OPT_SM_SPEED_SELECT_*=0
+  OPT_DISABLE_GEN3_SPEED=0; OPT_PCIE_BOOT_GEN3_DISABLE=0; OPT_PCIE_BOOT_GEN23_DISABLE=0
+  OPT_DISPLAY_DISABLE=1 (display engine untouched / not unlocked)
+
+Functional tests after FLR (evidence/post-unlock):
+  CUDA multiprocessor_count = 24 (was 22)                       cuda-device.json
+  D3D11VA HW decode H.264/HEVC/VP9: 60 frames each, exit 0     *-d3d11va.log
+  CUDA NVDEC H.264/HEVC/VP9: format supported: yes, exit 0     *-cuda.log
+  h264_nvenc / hevc_nvenc: Nvenc initialized; 30 frames encoded; exit 0   encode-*.log
+  PCIe Gen2 re-applied via gen2_30hx.ps1 -Apply: vgabench H2D 5.65 / D2H 5.92 GB/s
+  Re-tested h264 D3D11VA + h264_nvenc after Gen2 retrain: both still success.
+
+Not achieved: display output / iGPU-independent display (OPT_DISPLAY_DISABLE=1);
+               Gen3 link (host MSI H81M-E33 root port max Gen2).
+All state is volatile. A reboot returns to stock; no VBIOS or OTP write issued
+(FUSEWDATA=0, no fuse write command; TPC/video values revert on reboot before unlock).

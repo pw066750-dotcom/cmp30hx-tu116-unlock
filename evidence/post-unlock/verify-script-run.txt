@@ -1,0 +1,12 @@
+﻿PASS CUDA-SM - SM count = 24 (expected 24)
+PASS h264-d3d11va - NVIDIA device selected, decode completed, no decoder-missing error
+PASS hevc-d3d11va - NVIDIA device selected, decode completed, no decoder-missing error
+PASS vp9-d3d11va - NVIDIA device selected, decode completed, no decoder-missing error
+PASS h264-nvdec - format supported: yes
+PASS hevc-nvdec - format supported: yes
+PASS vp9-nvdec - format supported: yes
+PASS h264_nvenc - 30 frames encoded, exit 0
+PASS hevc_nvenc - 30 frames encoded, exit 0
+
+RESULT: pass=9 fail=0 (logs: <repo>\evidence\post-unlock\verify-20261227-105638)
+

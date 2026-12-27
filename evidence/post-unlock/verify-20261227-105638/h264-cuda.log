@@ -1,0 +1,75 @@
+﻿ffmpeg.exe : [h264 @ 0000013cf164c600] Reinit context to 640x368, pix_fmt: yuv420p
+所在位置 <repo>\scripts\verify_video_unlock.ps1:41 字符: 5
++     & $ff -hide_banner -loglevel verbose -hwaccel cuda -hwaccel_devic ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([h264 @ 0000013...ix_fmt: yuv420p:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[vist#0:0/h264 @ 0000013cf361ed80] Selecting decoder 'h264' because of requested hwaccel method cuda
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '<repo>\evidence\decode-test\h264.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf63.1.100
+  Duration: 00:00:02.00, start: 0.000000, bitrate: 1901 kb/s
+  Stream #0:0[0x1](und): Video: h264 (Constrained Baseline), 1 reference frame (avc1 / 0x31637661), yuv420p(progressive
+, left), 640x360 [SAR 1:1 DAR 16:9], 1897 kb/s, 30 fps, 30 tbr, 15360 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      encoder         : Lavc63.1.100 libx264
+[out#0/null @ 0000013cf15cccc0] No explicit maps, mapping streams automatically...
+[vost#0:0/wrapped_avframe @ 0000013cf1653ac0] Created video stream from input stream 0:0
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> wrapped_avframe (native))
+[vost#0:0/wrapped_avframe @ 0000013cf1653ac0] Starting thread...
+[vf#0:0 @ 0000013cf1650640] Starting thread...
+[vist#0:0/h264 @ 0000013cf361ed80] [dec:h264 @ 0000013cf1653d40] Starting thread...
+[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0000013cf15af500] Starting thread...
+Press [q] to stop, [?] for help
+[h264 @ 0000013c8521e440] NVDEC capabilities:
+[h264 @ 0000013c8521e440] format supported: yes, max_mb_count: 65536
+[h264 @ 0000013c8521e440] min_width: 48, max_width: 4096
+[h264 @ 0000013c8521e440] min_height: 16, max_height: 4096
+[h264 @ 0000013c8521e440] Reinit context to 640x368, pix_fmt: cuda
+[graph -1 input from stream 0:0 @ 0000013cfa51d1c0] w:640 h:360 pixfmt:nv12 tb:1/15360 fr:30/1 sar:1/1 csp:unknown rang
+e:unknown alpha:unspecified
+[graph -1 input from stream 0:0 @ 0000013cfa51d1c0] video frame properties congruent with link at pts_time: 0
+Output #0, null, to 'pipe:':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf63.1.100
+  Stream #0:0(und): Video: wrapped_avframe, 1 reference frame, nv12(progressive, left), 640x360 [SAR 1:1 DAR 16:9], q=2
+-31, 200 kb/s, 30 fps, 30 tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.100 wrapped_avframe
+      handler_name    : VideoHandler
+[out#0/null @ 0000013cf15cccc0] Starting thread...
+[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0000013cf15af500] EOF while reading input
+[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0000013cf15af500] Terminating thread with return code 0 (success)
+[vist#0:0/h264 @ 0000013cf361ed80] [dec:h264 @ 0000013cf1653d40] Decoder thread received EOF packet
+[vist#0:0/h264 @ 0000013cf361ed80] [dec:h264 @ 0000013cf1653d40] Decoder returned EOF, finishing
+[vf#0:0 @ 0000013cf1650640] Filtergraph returned EOF, finishing
+[vost#0:0/wrapped_avframe @ 0000013cf1653ac0] [enc:wrapped_avframe @ 0000013cf1603480] Encoder thread received EOF
+[vf#0:0 @ 0000013cf1650640] All consumers returned EOF
+[vost#0:0/wrapped_avframe @ 0000013cf1653ac0] Terminating thread with return code 0 (success)
+[out#0/null @ 0000013cf15cccc0] All streams finished
+[out#0/null @ 0000013cf15cccc0] Terminating thread with return code 0 (success)
+[vf#0:0 @ 0000013cf1650640] Terminating thread with return code 0 (success)
+[vist#0:0/h264 @ 0000013cf361ed80] [dec:h264 @ 0000013cf1653d40] Terminating thread with return code 0 (success)
+[out#0/null @ 0000013cf15cccc0] Output file #0 (pipe:):
+[out#0/null @ 0000013cf15cccc0]   Output stream #0:0 (video): 60 frames encoded; 60 packets muxed (25440 bytes); 
+[out#0/null @ 0000013cf15cccc0]   Total: 60 packets (25440 bytes) muxed
+[out#0/null @ 0000013cf15cccc0] video:25KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing over
+head: unknown
+frame=   60 fps=0.0 q=-0.0 Lsize=N/A time=00:00:02.00 bitrate=N/A speed=22.9x elapsed=0:00:00.08    
+[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0000013cf15af500] Input file #0 (<repo>\evidence\decode-test\h264.mp4):
+[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0000013cf15af500]   Input stream #0:0 (video): 60 packets read (474310 bytes); 60 frame
+s decoded; 0 decode errors; 
+[in#0/mov,mp4,m4a,3gp,3g2,mj2 @ 0000013cf15af500]   Total: 60 packets (474310 bytes) demuxed
+[AVIOContext @ 0000013cf1654040] Statistics: 509166 bytes read, 2 seeks
+
+Exiting with exit code 0
+
